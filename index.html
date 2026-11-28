@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Garmoniya Farm</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --navy: #3a3486;
+    --green: #3a9a4a;
+    --yellow: #f5e400;
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f3f4f8);
+    --text: var(--tg-theme-text-color, #1d1b3a);
+    --hint: var(--tg-theme-hint-color, #7a7a90);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg2); color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    background: #fff; padding: 28px 20px 22px; text-align: center;
+    border-bottom: 4px solid var(--green);
+  }
+  header img { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+  .hello { padding: 20px; }
+  .hello h1 { font-size: 22px; color: var(--navy); margin-bottom: 6px; }
+  .hello p { color: var(--hint); font-size: 15px; line-height: 1.4; }
+  @media (prefers-color-scheme: dark) { .hello h1 { color: #9b95f0; } }
+
+  .tabs { display: flex; gap: 8px; padding: 0 20px 14px; overflow-x: auto; }
+  .tab {
+    flex: 0 0 auto; border: none; border-radius: 20px; padding: 9px 16px;
+    font-size: 14px; font-weight: 600; background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .tab.active { background: var(--navy); color: #fff; }
+
+  section { display: none; padding: 0 20px 28px; }
+  section.active { display: block; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card {
+    background: var(--bg); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card .icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(58,154,74,.12); font-size: 24px;
+  }
+  .card h3 { font-size: 15px; }
+  .card p { font-size: 13px; color: var(--hint); line-height: 1.35; }
+
+  .box { background: var(--bg); border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+  .box h2 { font-size: 17px; margin-bottom: 8px; color: var(--green); }
+  .box p { font-size: 15px; line-height: 1.5; }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bg2); }
+  .row:last-child { border-bottom: none; }
+  .row span:first-child { font-size: 22px; }
+  .row a { color: var(--text); text-decoration: none; font-size: 15px; }
+  .row small { display: block; color: var(--hint); font-size: 12px; }
+</style>
+</head>
+<body>
+  <header><img src="logo.png" alt="Garmoniya Farm"></header>
+
+  <div class="hello">
+    <h1 id="greet">Добро пожаловать!</h1>
+    <p>Рады видеть вас в мини-приложении Garmoniya Farm.</p>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="catalog">Каталог</button>
+    <button class="tab" data-tab="about">О компании</button>
+    <button class="tab" data-tab="contacts">Контакты</button>
+  </nav>
+
+  <!-- КАТАЛОГ: замените карточки на свои разделы/товары -->
+  <section id="catalog" class="active">
+    <div class="grid">
+      <div class="card"><div class="icon">🌿</div><h3>Раздел 1</h3><p>Описание раздела</p></div>
+      <div class="card"><div class="icon">💊</div><h3>Раздел 2</h3><p>Описание раздела</p></div>
+      <div class="card"><div class="icon">🍃</div><h3>Раздел 3</h3><p>Описание раздела</p></div>
+      <div class="card"><div class="icon">✨</div><h3>Раздел 4</h3><p>Описание раздела</p></div>
+    </div>
+  </section>
+
+  <!-- О КОМПАНИИ: впишите свой текст -->
+  <section id="about">
+    <div class="box">
+      <h2>Garmoniya Farm</h2>
+      <p>Здесь будет рассказ о вашей компании: чем занимаетесь, ваши преимущества и ценности.</p>
+    </div>
+  </section>
+
+  <!-- КОНТАКТЫ: впишите свои данные -->
+  <section id="contacts">
+    <div class="box">
+      <div class="row"><span>📞</span><div><a href="tel:+000000000">+000 00 000 00 00</a><small>Телефон</small></div></div>
+      <div class="row"><span>📍</span><div><a>Ваш адрес</a><small>Адрес</small></div></div>
+      <div class="row"><span>🕘</span><div><a>Пн–Сб, 9:00–18:00</a><small>Часы работы</small></div></div>
+    </div>
+  </section>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor('#ffffff'); } catch (e) {}
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) {
+      document.getElementById('greet').textContent = 'Здравствуйте, ' + u.first_name + '!';
+    }
+  }
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === btn.dataset.tab));
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    });
+  });
+</script>
+</body>
+</html>
