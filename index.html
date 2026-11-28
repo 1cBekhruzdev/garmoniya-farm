@@ -22,7 +22,9 @@
     -webkit-tap-highlight-color: transparent;
   }
   header {
-    background: #fff; padding: 28px 20px 22px; text-align: center;
+    background: #fff; text-align: center;
+    /* в полноэкранном режиме сверху кнопки Telegram — отступаем под них */
+    padding: calc(28px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 20px 22px;
     border-bottom: 4px solid var(--green);
   }
   header img { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
@@ -109,6 +111,12 @@
   if (tg) {
     tg.ready();
     tg.expand();
+    // Полноэкранный режим на телефонах (Telegram 8.0+)
+    const mobile = ['ios', 'android'].includes(tg.platform);
+    if (mobile && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+      try { tg.requestFullscreen(); } catch (e) {}
+    }
+    try { tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.setHeaderColor('#ffffff'); } catch (e) {}
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (u && u.first_name) {
