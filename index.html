@@ -130,6 +130,12 @@
   table.act td.n { text-align: right; white-space: nowrap; }
   .note { font-size: 12px; color: var(--hint); margin-top: 8px; line-height: 1.45; }
   .err { color: var(--red); font-size: 14px; margin-top: 10px; }
+  .debt { display: inline-block; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 2px 6px; letter-spacing: .3px; }
+  tr.overdue td { background: rgba(224,69,58,.10); color: var(--red); font-weight: 600; }
+  tr.unpaid td { background: rgba(201,138,0,.08); }
+  .alert { background: rgba(224,69,58,.1); border: 1px solid rgba(224,69,58,.35); color: var(--red); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .errbox { background: var(--bg); border-radius: 16px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
+  .errbox p { color: var(--hint); font-size: 14px; margin: 8px 0 4px; line-height: 1.45; }
 
   nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--line);
                display: flex; justify-content: center; padding-bottom: var(--bottom); }
@@ -579,34 +585,50 @@ async function loadAct() {
   } catch (e) { $('actErr').textContent = e.message; }
   $('actBtn').disabled = false; $('actBtn').textContent = 'Сформировать';
 }
-const dmy = s => s.split('-').reverse().join('.');
+const dmy = s => s ? s.split('-').reverse().join('.') : '';
 function renderAct(d) {
-  const orgs = Object.values(d.orgs).filter(o => o.opening || o.debit || o.credit || o.closing || o.docs.length);
+  const orgs = Object.values(d.orgs).filter(o => o.opening || o.debit || o.credit || o.closing || o.docs.length || o.debtNow);
   const saldo = v => v > 0 ? `долг клиента ${money(v)}` : v < 0 ? `переплата ${money(-v)}` : '0';
   let h = `<div class="card"><div class="pname">${esc(d.client.name || '')}</div><div class="pmeta">Период: ${dmy(d.from)} — ${dmy(d.to)}</div></div>`;
   if (!orgs.length) h += '<div class="card"><div class="empty" style="padding:16px">Нет движений за период</div></div>';
   for (const o of orgs) {
+    const status = x => x[6] === 'overdue' ? ' <span class="debt">ДОЛГ</span>' : x[6] === 'unpaid' ? ' <small class="exp">не оплачено</small>' : '';
+    const unpaid = o.unpaid || [];
     h += `<div class="card actorg"><h3>${esc(o.name)}</h3>
+      ${o.overdue > 0 ? `<div class="alert"><span>⚠️ Просроченный долг</span><span>${money(o.overdue)}</span></div>` : ''}
       <div class="kv"><span>Сальдо на ${dmy(d.from)}</span><b>${saldo(o.opening)}</b></div>
-      <table class="act"><tr><th>Дата</th><th>Документ</th><th class="n">Дебет</th><th class="n">Кредит</th></tr>
-      ${o.docs.map(x => `<tr><td>${dmy(x[0])}</td><td>${esc(x[2])} №${esc(x[1])}</td><td class="n">${x[3] ? money(x[3]) : ''}</td><td class="n">${x[4] ? money(x[4]) : ''}</td></tr>`).join('')}
-      ${o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).map(k => `<tr><td></td><td>${esc(k[0].replace(/^\d+\s*/, ''))} (итого)</td><td class="n"></td><td class="n">${money(k[2])}</td></tr>`).join('')}
+      <table class="act"><tr><th>Дата</th><th>Документ</th><th>Оплатить до</th><th class="n">Дебет</th><th class="n">Кредит</th></tr>
+      ${o.docs.map(x => `<tr class="${x[6] || ''}"><td>${dmy(x[0])}</td><td>${esc(x[2])} №${esc(x[1])}${status(x)}</td><td>${dmy(x[5] || '')}</td><td class="n">${x[3] ? money(x[3]) : ''}</td><td class="n">${x[4] ? money(x[4]) : ''}</td></tr>`).join('')}
+      ${o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).map(k => `<tr><td></td><td>${esc(k[0].replace(/^\d+\s*/, ''))} (итого)</td><td></td><td class="n"></td><td class="n">${money(k[2])}</td></tr>`).join('')}
       </table>
       <div class="kv"><span>Обороты за период</span><b>Д ${money(o.debit)} / К ${money(o.credit)}</b></div>
-      <div class="kv"><span>Сальдо на ${dmy(d.to)}</span><b>${saldo(o.closing)}</b></div></div>`;
+      <div class="kv"><span>Сальдо на ${dmy(d.to)}</span><b>${saldo(o.closing)}</b></div>
+      ${unpaid.length ? `<div class="pname" style="margin-top:14px">Неоплаченные накладные на ${dmy(d.today)}</div>
+        <table class="act"><tr><th>Дата</th><th>Документ</th><th>Оплатить до</th><th class="n">Остаток долга</th></tr>
+        ${unpaid.map(u => `<tr class="${u[5] ? 'overdue' : 'unpaid'}"><td>${dmy(u[0])}</td><td>№${esc(u[1])}${u[5] ? ' <span class="debt">ДОЛГ</span>' : ''}</td><td>${dmy(u[4])} <small>(${u[6]} дн.)</small></td><td class="n">${money(u[3])}</td></tr>`).join('')}
+        </table>` : ''}
+    </div>`;
   }
   h += `<button class="btn sec" id="actXls">Скачать акт в Excel</button>
-    <div class="note">Оплаты показаны итоговой суммой за период по каждому счёту. Реализации и возвраты — по документам, суммы с НДС.</div>`;
+    <div class="note">Оплаты показаны итоговой суммой за период. Реализации и возвраты — по документам, суммы с НДС.
+    Срок оплаты = дата накладной + срок погашения. Текущий долг относится к самым свежим накладным (оплаты гасят самые старые);
+    если срок оплаты такой накладной прошёл — она отмечена красным «ДОЛГ».</div>`;
   $('actResult').innerHTML = h;
   $('actXls').onclick = () => {
     const aoa = [['Акт сверки взаиморасчётов'], [d.client.name], ['Период: ' + dmy(d.from) + ' — ' + dmy(d.to)], []];
     for (const o of orgs) {
-      aoa.push([o.name], ['Сальдо начальное', '', '', o.opening], ['Дата', 'Документ', 'Дебет', 'Кредит']);
-      o.docs.forEach(x => aoa.push([dmy(x[0]), x[2] + ' №' + x[1], x[3] || '', x[4] || '']));
-      o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).forEach(k => aoa.push(['', k[0] + ' (итого)', '', k[2]]));
-      aoa.push(['Обороты', '', o.debit, o.credit], ['Сальдо конечное', '', '', o.closing], []);
+      aoa.push([o.name], ['Сальдо начальное', '', '', '', o.opening], ['Дата', 'Документ', 'Оплатить до', 'Дебет', 'Кредит', 'Статус']);
+      o.docs.forEach(x => aoa.push([dmy(x[0]), x[2] + ' №' + x[1], dmy(x[5] || ''), x[3] || '', x[4] || '', x[6] === 'overdue' ? 'ДОЛГ' : x[6] === 'unpaid' ? 'не оплачено' : '']));
+      o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).forEach(k => aoa.push(['', k[0] + ' (итого)', '', '', k[2]]));
+      aoa.push(['Обороты', '', '', o.debit, o.credit], ['Сальдо конечное', '', '', '', o.closing]);
+      if (o.overdue > 0) aoa.push(['ПРОСРОЧЕННЫЙ ДОЛГ', '', '', '', o.overdue]);
+      if ((o.unpaid || []).length) {
+        aoa.push([], ['Неоплаченные накладные на ' + dmy(d.today)], ['Дата', 'Документ', 'Оплатить до', 'Остаток долга', '', 'Статус']);
+        o.unpaid.forEach(u => aoa.push([dmy(u[0]), '№' + u[1], dmy(u[4]), u[3], '', u[5] ? 'ДОЛГ' : 'не оплачено']));
+      }
+      aoa.push([]);
     }
-    downloadXlsx(aoa, 'Акт сверки', `akt_sverki_${d.from}_${d.to}.xlsx`, [14, 46, 18, 18]).catch(e => toast(e.message));
+    downloadXlsx(aoa, 'Акт сверки', `akt_sverki_${d.from}_${d.to}.xlsx`, [14, 46, 14, 18, 18, 14]).catch(e => toast(e.message));
   };
 }
 
@@ -645,16 +667,37 @@ async function loadCatalog() {
   if ($('p-cart').classList.contains('active')) renderCart();
 }
 
+// ---------- журнал ошибок: уходит на сервер, чтобы видеть, почему у кого-то не открывается ----------
+function report(kind, msg) {
+  try {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    navigator.sendBeacon ? navigator.sendBeacon(API + '/api/clientlog', JSON.stringify({ kind, msg: String(msg).slice(0, 600),
+      uid: u ? u.id : '', ver: tg ? tg.version : '', platform: tg ? tg.platform : '', hasInit: !!(tg && tg.initData) }))
+      : 0;
+  } catch (e) {}
+}
+window.addEventListener('error', e => report('js', (e.message || '') + ' @' + (e.lineno || '')));
+window.addEventListener('unhandledrejection', e => report('promise', e.reason && (e.reason.message || e.reason)));
+
+function showError(title, text) {
+  $('status').textContent = '';
+  $('catalog').innerHTML = `<div class="errbox"><div class="big" style="font-size:40px">⚠️</div><div class="pname">${esc(title)}</div>
+    <p>${esc(text)}</p><button class="btn" id="retryBtn">Повторить</button></div>`;
+  $('retryBtn').onclick = () => { $('catalog').innerHTML = ''; $('status').textContent = 'Загрузка каталога…'; start(); };
+}
+
 async function start() {
   if (!tg || !tg.initData) {
+    report('noinit', location.href.slice(0, 120));
     $('status').textContent = '';
-    $('catalog').innerHTML = '<div class="empty"><div class="big">🤖</div>Откройте приложение через Telegram-бота @garmoniyapharm_bot.</div>';
+    $('catalog').innerHTML = '<div class="empty"><div class="big">🤖</div>Откройте приложение через Telegram-бота @garmoniyapharm_bot:<br>нажмите /start и кнопку «Открыть».</div>';
     return;
   }
   loadCart().then(c => { cart = c || {}; updateBadge(); });
-  try { me = await api('/api/me'); } catch (e) {}
+  try { me = await api('/api/me'); }
+  catch (e) { report('me', e.message); showError('Не удалось войти', e.message); return; }
   try { await loadCatalog(); }
-  catch (e) { $('status').textContent = 'Не удалось загрузить каталог: ' + e.message; }
+  catch (e) { report('catalog', e.message); showError('Не удалось загрузить каталог', e.message + '. Проверьте интернет и нажмите «Повторить».'); }
 }
 start();
 </script>
