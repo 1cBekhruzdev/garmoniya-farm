@@ -28,6 +28,7 @@
     border-bottom: 4px solid var(--green);
   }
   header img { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+  .hello, .tabs, section { max-width: 760px; margin-left: auto; margin-right: auto; }
   .hello { padding: 20px; }
   .hello h1 { font-size: 22px; color: var(--navy); margin-bottom: 6px; }
   .hello p { color: var(--hint); font-size: 15px; line-height: 1.4; }
@@ -111,9 +112,8 @@
   if (tg) {
     tg.ready();
     tg.expand();
-    // Полноэкранный режим на телефонах (Telegram 8.0+)
-    const mobile = ['ios', 'android'].includes(tg.platform);
-    if (mobile && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    // Полноэкранный режим на телефонах и компьютерах (Telegram 8.0+)
+    if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
       try { tg.requestFullscreen(); } catch (e) {}
     }
     try { tg.disableVerticalSwipes(); } catch (e) {}
