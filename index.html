@@ -26,6 +26,12 @@
     /* в полноэкранном режиме сверху кнопки Telegram — отступаем под них */
     padding: calc(28px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 20px 22px;
     border-bottom: 4px solid var(--green);
+    position: relative;
+  }
+  #fsBtn {
+    display: none; position: absolute; right: 12px; bottom: 10px;
+    border: none; border-radius: 10px; padding: 6px 10px; cursor: pointer;
+    background: var(--navy); color: #fff; font-size: 13px; font-weight: 600;
   }
   header img { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
   .hello, .tabs, section { max-width: 760px; margin-left: auto; margin-right: auto; }
@@ -67,7 +73,7 @@
 </style>
 </head>
 <body>
-  <header><img src="logo.png" alt="Garmoniya Farm"></header>
+  <header><img src="logo.png" alt="Garmoniya Farm"><button id="fsBtn">⛶ На весь экран</button></header>
 
   <div class="hello">
     <h1 id="greet">Добро пожаловать!</h1>
@@ -113,9 +119,28 @@
     tg.ready();
     tg.expand();
     // Полноэкранный режим на телефонах и компьютерах (Telegram 8.0+)
-    if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
-      try { tg.requestFullscreen(); } catch (e) {}
+    const fsBtn = document.getElementById('fsBtn');
+    const canFs = tg.isVersionAtLeast && tg.isVersionAtLeast('8.0');
+    let byClick = false;
+    const goFull = () => { try { tg.requestFullscreen(); } catch (e) {} };
+    const syncBtn = () => { fsBtn.style.display = canFs && !tg.isFullscreen ? 'block' : 'none'; };
+    if (canFs) {
+      tg.onEvent('fullscreenChanged', syncBtn);
+      tg.onEvent('fullscreenFailed', e => {
+        if (byClick && e && e.error !== 'ALREADY_FULLSCREEN') {
+          tg.showAlert('Telegram не разрешил полный экран: ' + e.error + ' (' + tg.platform + ', ' + tg.version + ')');
+        }
+        byClick = false;
+      });
+      fsBtn.addEventListener('click', () => { byClick = true; goFull(); });
+      goFull();
+    } else {
+      // Старая версия Telegram: полноэкранный режим недоступен
+      fsBtn.style.display = 'block';
+      fsBtn.addEventListener('click', () => tg.showAlert(
+        'Полноэкранный режим требует новой версии Telegram (у вас ' + tg.version + ', ' + tg.platform + '). Обновите Telegram.'));
     }
+    if (canFs) syncBtn();
     try { tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.setHeaderColor('#ffffff'); } catch (e) {}
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
