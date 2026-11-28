@@ -375,9 +375,19 @@ async function loadCatalog() {
     return;
   }
   try {
-    const r = await fetch(API + '/api/catalog', { headers: { 'X-Init-Data': tg.initData } });
+    // справочник товаров храним на телефоне и качаем заново, только если он изменился
+    let cached = null, cachedVer = '';
+    try { cachedVer = localStorage.getItem('gv') || ''; cached = cachedVer && JSON.parse(localStorage.getItem('goods')); } catch (e) { cached = null; }
+    if (!cached) cachedVer = '';
+    const r = await fetch(API + '/api/catalog' + (cachedVer ? '?gv=' + encodeURIComponent(cachedVer) : ''),
+                          { headers: { 'X-Init-Data': tg.initData } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
+    if (data.goods) {
+      try { localStorage.setItem('goods', JSON.stringify(data.goods)); localStorage.setItem('gv', data.gv); } catch (e) {}
+    } else {
+      data.goods = cached;
+    }
     items = [];
     for (const key in data.stock) {
       const g = data.goods[key];
