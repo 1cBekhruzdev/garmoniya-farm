@@ -378,7 +378,12 @@ async function loadCatalog() {
     const r = await fetch(API + '/api/catalog', { headers: { 'X-Init-Data': tg.initData } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
-    items = data.items;
+    items = [];
+    for (const key in data.stock) {
+      const g = data.goods[key];
+      if (!g || (data.hideFlagged && g[4])) continue;
+      items.push([key, g[0], g[1], g[2], g[3], data.stock[key]]);
+    }
     for (const it of items) it._s = norm(it[2] + ' ' + it[1]);
     items.sort((a, b) => a[2].localeCompare(b[2], 'ru'));
     byKey = new Map(items.map(it => [it[0], it]));
