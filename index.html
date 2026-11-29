@@ -177,6 +177,15 @@
   .pbody { padding: 12px; }
   .batch.mini { padding: 8px 0; border-top: 1px dashed var(--line); }
   .price.sm { font-size: 14px; }
+
+  .urow { background: var(--bg); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; display: flex; gap: 10px; align-items: flex-start; }
+  .uinfo { flex: 1; min-width: 0; }
+  .urole { flex: none; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 700; background: var(--bg2); color: var(--text); max-width: 46%; }
+  .urole.role-director { color: #fff; background: var(--navy); }
+  .urole.role-admin { color: var(--accent); background: rgba(58,52,134,.12); }
+  .urole.role-head, .urole.role-manager { color: var(--green); background: rgba(47,154,68,.1); }
+  .mini-link { border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 700; padding: 2px 4px; }
+  .mini-link.red { color: var(--red); }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -198,6 +207,7 @@
   </div>
   <div class="menu" id="menu">
     <button data-menu="preorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l6 6M15 13l-6 6"/></svg><span data-i18n="preorder"></span></button>
+    <button data-menu="users" id="usersMenuBtn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/></svg><span data-i18n="usersMenu"></span></button>
   </div>
 
   <main>
@@ -221,6 +231,14 @@
     <section class="page" id="p-promo">
       <h2 class="title" data-i18n="promoTitle"></h2>
       <div class="pgrid" id="promoList"></div>
+    </section>
+
+    <section class="page" id="p-users">
+      <h2 class="title" data-i18n="usersTitle"></h2>
+      <div class="search" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="uq" type="search" data-i18n-ph="usersPh" autocomplete="off"></div>
+      <div class="list" id="usersList"></div>
+      <div class="note" data-i18n="usersNote"></div>
     </section>
 
     <section class="page" id="p-cart">
@@ -374,6 +392,21 @@ const I18N_EXTRA = {
     actNote2: 'Ma’lumotlar — tanlangan hisobvaraqlar bo‘yicha 1C buxgalteriya registridan. Tanlangan hisobvaraqlar orasidagi avanslar hisobi dalolatnomaga kirmaydi. Qarz va muddati o‘tganlar — hisob-kitob hujjatlari va ularning 1C dagi to‘lov muddati bo‘yicha.' },
 };
 for (const l in I18N_EXTRA) Object.assign(I18N[l], I18N_EXTRA[l]);
+const I18N_ROLES = {
+  ru: { usersMenu: 'Пользователи и роли', usersTitle: 'Пользователи и роли', usersPh: 'Имя, @username или ID', noAccess: 'Нет доступа',
+    r_director: 'Директор', r_admin: 'Администратор', r_head: 'Начальник отдела', r_manager: 'Менеджер', r_client: 'Клиент',
+    you: 'вы', change: 'изменить', unlink: 'отвязать', linkClient: 'Привязать к контрагенту', linkedTo: n => `Привязан к: ${n}`, unlinked: 'Отвязан',
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'В списке все, кто нажимал /start или открывал приложение. Новый человек появится здесь после того, как откроет бота. Директор и администратор видят всё и назначают роли (роль директора меняет только директор). Начальник отдела и менеджер видят всё. Клиент видит каталог без остатков и складов, акции, корзину и только свой акт сверки.' },
+  uzc: { usersMenu: 'Фойдаланувчилар ва роллар', usersTitle: 'Фойдаланувчилар ва роллар', usersPh: 'Исм, @username ёки ID', noAccess: 'Рухсат йўқ',
+    r_director: 'Директор', r_admin: 'Администратор', r_head: 'Бўлим бошлиғи', r_manager: 'Менежер', r_client: 'Мижоз',
+    you: 'сиз', change: 'ўзгартириш', unlink: 'узиш', linkClient: 'Контрагентга боғлаш', linkedTo: n => `Боғланди: ${n}`, unlinked: 'Узилди',
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Рўйхатда /start босган ёки иловани очган барча фойдаланувчилар. Янги одам ботни очгандан кейин бу ерда пайдо бўлади. Директор ва администратор ҳаммасини кўради ва роль беради (директор ролини фақат директор ўзгартиради). Бўлим бошлиғи ва менежер ҳаммасини кўради. Мижоз қолдиқ ва омборларсиз каталог, акциялар, сават ва фақат ўз солиштириш далолатномасини кўради.' },
+  uz: { usersMenu: 'Foydalanuvchilar va rollar', usersTitle: 'Foydalanuvchilar va rollar', usersPh: 'Ism, @username yoki ID', noAccess: 'Ruxsat yo‘q',
+    r_director: 'Direktor', r_admin: 'Administrator', r_head: 'Bo‘lim boshlig‘i', r_manager: 'Menejer', r_client: 'Mijoz',
+    you: 'siz', change: 'o‘zgartirish', unlink: 'uzish', linkClient: 'Kontragentga bog‘lash', linkedTo: n => `Bog‘landi: ${n}`, unlinked: 'Uzildi',
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Ro‘yxatda /start bosgan yoki ilovani ochgan barcha foydalanuvchilar. Yangi odam botni ochgandan keyin bu yerda paydo bo‘ladi. Direktor va administrator hammasini ko‘radi va rol beradi (direktor rolini faqat direktor o‘zgartiradi). Bo‘lim boshlig‘i va menejer hammasini ko‘radi. Mijoz qoldiq va omborlarsiz katalog, aksiyalar, savat va faqat o‘z solishtirish dalolatnomasini ko‘radi.' },
+};
+for (const l in I18N_ROLES) Object.assign(I18N[l], I18N_ROLES[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -457,6 +490,7 @@ function go(page) {
   if (page === 'catalog') renderCatalog();
   if (page === 'reports') renderActForm();
   if (page === 'promo') renderPromo();
+  if (page === 'users') renderUsers(true);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => { go(b.dataset.page); haptic(); }));
@@ -469,6 +503,7 @@ $('menu').addEventListener('click', e => {
   const b = e.target.closest('[data-menu]'); if (!b) return;
   $('menu').classList.remove('open');
   if (b.dataset.menu === 'preorder') exportPreorder();
+  if (b.dataset.menu === 'users') go('users');
 });
 $('viewer').addEventListener('click', () => $('viewer').classList.remove('open'));
 
@@ -562,7 +597,7 @@ function prodHtml(p) {
   if (open) {
     html += '<div class="batches">' + p.batches.map(b => `
       <div class="batch">
-        <div class="binfo"><span class="ser">${t('ser')} ${esc(b.series || '—')}</span> ${expHtml(b.exp)} <span class="exp">· ${t('code')} ${esc(b.code)}</span>${qtyHtml(b)}</div>
+        <div class="binfo"><span class="ser">${t('ser')} ${esc(b.series || '—')}</span> ${expHtml(b.exp)}${me.perms.staff ? ` <span class="exp">· ${t('code')} ${esc(b.code)}</span>` : ''}${qtyHtml(b)}</div>
         <div class="pright"><div class="price">${money(b.price)}</div>${control(b.k)}</div>
       </div>`).join('') + '</div>';
     if (me.perms.photos) {
@@ -613,6 +648,7 @@ function rerenderProd(id) {
   if (el && p) el.outerHTML = prodHtml(p);
 }
 let qTimer;
+$('uq').addEventListener('input', () => renderUsers());
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { shown = PAGE; renderCatalog(); }, 150); });
 $('more').addEventListener('click', () => { shown += PAGE; renderCatalog(); });
 new IntersectionObserver(es => { if (es[0].isIntersecting && $('more').style.display !== 'none') { shown += PAGE; renderCatalog(); } }).observe($('more'));
@@ -936,6 +972,72 @@ function renderPromo() {
   }).join('');
 }
 
+// ---------- пользователи и роли (директор и администратор) ----------
+let usersData = null;
+async function renderUsers(force) {
+  const box = $('usersList');
+  if (!me.perms.manage) { box.innerHTML = `<div class="empty">${t('noAccess')}</div>`; return; }
+  if (!usersData || force) {
+    box.innerHTML = `<div class="note">${t('listLoading')}</div>`;
+    try { usersData = await api('/api/users'); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  }
+  const w = norm(($('uq') || {}).value || '').trim().split(/\s+/).filter(Boolean);
+  const list = usersData.users.filter(u => !w.length || w.every(x => norm(`${u.name} ${u.username} ${u.id} ${u.client ? u.client.name : ''}`).includes(x)));
+  const opt = (u, r) => {
+    const lock = r === 'director' && !me.perms.director;
+    return `<option value="${r}" ${u.role === r ? 'selected' : ''} ${lock ? 'disabled' : ''}>${t('r_' + r)}</option>`;
+  };
+  box.innerHTML = list.map(u => {
+    const locked = u.role === 'director' && !me.perms.director;
+    const isMe = u.id === me.id;
+    return `<div class="urow" data-uid="${u.id}">
+      <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
+        <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}</div>
+        ${u.role === 'client' ? `<div class="pmeta">${u.client ? `🔗 ${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
+                                                       : `<button class="mini-link" data-ulink="${u.id}">🔗 ${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
+      </div>
+      <select class="urole role-${u.role}" data-urole="${u.id}" ${locked ? 'disabled' : ''}>${usersData.order.map(r => opt(u, r)).join('')}</select>
+    </div>`;
+  }).join('') || `<div class="note">${t('nothing')}</div>`;
+}
+document.addEventListener('change', async e => {
+  const s = e.target.closest('[data-urole]'); if (!s) return;
+  const id = s.dataset.urole, role = s.value;
+  const u = usersData.users.find(x => x.id === id);
+  s.disabled = true;
+  try {
+    await api('/api/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, role }) });
+    u.role = role; toast(t('roleSaved', u.name || id, t('r_' + role))); haptic('success');
+  } catch (err) { toast(err.message); haptic('error'); }
+  renderUsers();
+});
+document.addEventListener('click', async e => {
+  const l = e.target.closest('[data-ulink]');
+  if (l) {
+    const id = l.dataset.ulink, box = $('ulb-' + id);
+    box.innerHTML = `<div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" class="ulq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist ulres"></div>`;
+    const inp = box.querySelector('.ulq'); inp.focus();
+    if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`; clients = await api('/api/clients'); box.querySelector('.ulres').innerHTML = ''; }
+    let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => {
+      const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
+      const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
+      box.querySelector('.ulres').innerHTML = res.map(c => `<button class="pick" data-ulpick="${id}" data-k="${c[0]}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('');
+    }, 200); });
+    return;
+  }
+  const pk = e.target.closest('[data-ulpick]');
+  const un = e.target.closest('[data-uunlink]');
+  if (pk || un) {
+    const id = pk ? pk.dataset.ulpick : un.dataset.uunlink;
+    try {
+      const r = await api('/api/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, key: pk ? pk.dataset.k : '' }) });
+      usersData.users.find(x => x.id === id).client = r.client; toast(r.client ? t('linkedTo', r.client.name) : t('unlinked')); haptic('success');
+    } catch (err) { toast(err.message); }
+    renderUsers();
+  }
+});
+
 // ---------- загрузка каталога ----------
 function updateStatus() {
   if (!lastStatusTime) return;
@@ -1011,6 +1113,7 @@ async function start() {
   loadCart().then(c => { cart = c || {}; updateBadge(); });
   try { me = await api('/api/me'); }
   catch (e) { report('me', e.message); showError(t('loginFail'), e.message); return; }
+  $('usersMenuBtn').style.display = me.perms.manage ? 'flex' : 'none';
   try { await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
 }
