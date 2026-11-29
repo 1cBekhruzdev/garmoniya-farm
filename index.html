@@ -425,6 +425,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const norm = s => String(s).toLowerCase().replace(/ё/g, 'е');
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+const SORT_COLL = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+const sortName = (a, b) => SORT_COLL.compare(String(a).trim(), String(b).trim());
 const orgName = i => 'Garmoniya ' + t(i ? 'org1' : 'org0');
 const orgNameByKey = (key, fallback) => { const i = (me.orgs || []).findIndex(o => o[0] === key); return i >= 0 ? orgName(i) : fallback; };
 
@@ -871,7 +873,7 @@ function searchClients() {
   const w = norm($('cq').value.trim()).split(/\s+/).filter(Boolean);
   if (!w.length) { $('clist').innerHTML = ''; return; }
   const res = clients.filter(c => { const s = norm(c[2] + ' ' + c[1]); return w.every(x => s.includes(x)); })
-    .sort((a, b) => a[2].localeCompare(b[2], 'ru', { sensitivity: 'base', numeric: true })).slice(0, 40);
+    .sort((a, b) => sortName(a[2], b[2])).slice(0, 40);
   $('clist').innerHTML = res.map(c => `<button class="pick" data-k="${c[0]}" data-n="${esc(c[2])}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('') || `<div class="note">${t('nothing')}</div>`;
 }
 async function refreshMe() { try { me = await api('/api/me'); } catch (e) {} if (me.client) { $('actForm').dataset.ready = ''; renderActForm(); toast(t('linked')); } else toast(t('phoneNotFound')); }
@@ -1074,9 +1076,8 @@ async function loadCatalog() {
     p.s = norm([p.name, p.maker, ...p.batches.map(b => b.code + ' ' + b.series + ' ' + b.name)].join(' '));
   }
   await catPhotosReady;
-  // строго по алфавиту (акционные отмечены значком и собраны на вкладке «Акции»)
-  const coll = new Intl.Collator('ru', { sensitivity: 'base', numeric: true });
-  products.sort((a, b) => coll.compare(a.name.trim(), b.name.trim()));
+  // строго по алфавиту, как в 1С: цифры → латиница → кириллица
+  products.sort((a, b) => sortName(a.name, b.name));
   for (const k in cart) { const b = batchById.get(k); if (b) Object.assign(cart[k], { price: b.price, name: b.name, series: b.series, exp: b.exp, maker: b.p.maker }); }
   lastStatusTime = new Date(data.t);
   catalogLoaded = true;
