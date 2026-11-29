@@ -834,7 +834,8 @@ function searchClients() {
   if (!clients) return;
   const w = norm($('cq').value.trim()).split(/\s+/).filter(Boolean);
   if (!w.length) { $('clist').innerHTML = ''; return; }
-  const res = clients.filter(c => { const s = norm(c[2] + ' ' + c[1]); return w.every(x => s.includes(x)); }).slice(0, 40);
+  const res = clients.filter(c => { const s = norm(c[2] + ' ' + c[1]); return w.every(x => s.includes(x)); })
+    .sort((a, b) => a[2].localeCompare(b[2], 'ru', { sensitivity: 'base', numeric: true })).slice(0, 40);
   $('clist').innerHTML = res.map(c => `<button class="pick" data-k="${c[0]}" data-n="${esc(c[2])}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('') || `<div class="note">${t('nothing')}</div>`;
 }
 async function refreshMe() { try { me = await api('/api/me'); } catch (e) {} if (me.client) { $('actForm').dataset.ready = ''; renderActForm(); toast(t('linked')); } else toast(t('phoneNotFound')); }
@@ -971,8 +972,9 @@ async function loadCatalog() {
     p.s = norm([p.name, p.maker, ...p.batches.map(b => b.code + ' ' + b.series + ' ' + b.name)].join(' '));
   }
   await catPhotosReady;
-  // сначала акционные товары, затем по алфавиту
-  products.sort((a, b) => (isPromo(b) ? 1 : 0) - (isPromo(a) ? 1 : 0) || a.name.localeCompare(b.name, 'ru'));
+  // строго по алфавиту (акционные отмечены значком и собраны на вкладке «Акции»)
+  const coll = new Intl.Collator('ru', { sensitivity: 'base', numeric: true });
+  products.sort((a, b) => coll.compare(a.name.trim(), b.name.trim()));
   for (const k in cart) { const b = batchById.get(k); if (b) Object.assign(cart[k], { price: b.price, name: b.name, series: b.series, exp: b.exp, maker: b.p.maker }); }
   lastStatusTime = new Date(data.t);
   catalogLoaded = true;
