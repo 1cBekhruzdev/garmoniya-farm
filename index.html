@@ -156,6 +156,27 @@
   .badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
            background: var(--red); color: #fff; font-size: 11px; line-height: 18px; display: none; }
 
+
+  .accs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .acc { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--text); background: var(--bg2); cursor: pointer; max-width: 100%; }
+  .acc input { display: none; }
+  .acc span { color: var(--hint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .acc.on { border-color: var(--navy); background: rgba(58,52,134,.1); }
+  .acc.on b { color: var(--accent); }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .presets button { border: 1px solid var(--line); background: var(--bg2); border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .tablewrap { overflow-x: auto; }
+  table.act tr.sum td { font-weight: 800; background: rgba(58,52,134,.05); }
+  table.act .sub { font-size: 11px; color: var(--hint); margin-top: 2px; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .pcard { background: var(--bg); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+  .pimg { position: relative; background: #fff; height: 190px; display: grid; place-items: center; border-bottom: 1px solid var(--line); }
+  .pimg img { max-width: 92%; max-height: 176px; object-fit: contain; cursor: zoom-in; }
+  .phbig { font-size: 64px; opacity: .35; }
+  .badge-promo.big { position: absolute; top: 10px; left: 10px; font-size: 12px; padding: 4px 9px; }
+  .pbody { padding: 12px; }
+  .batch.mini { padding: 8px 0; border-top: 1px dashed var(--line); }
+  .price.sm { font-size: 14px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -197,6 +218,11 @@
       <button class="more" id="more" style="display:none"></button>
     </section>
 
+    <section class="page" id="p-promo">
+      <h2 class="title" data-i18n="promoTitle"></h2>
+      <div class="pgrid" id="promoList"></div>
+    </section>
+
     <section class="page" id="p-cart">
       <h2 class="title" data-i18n="cart"></h2>
       <div class="list" id="cart"></div>
@@ -212,6 +238,7 @@
 
   <nav class="bottom"><div class="wrap">
     <button data-page="catalog" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-i18n="navCatalog"></span></button>
+    <button data-page="promo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/><path d="M8 14a4 4 0 0 0 8 0"/></svg><span data-i18n="navPromo"></span></button>
     <button data-page="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/></svg><span data-i18n="cart"></span><span class="badge" id="badge"></span></button>
     <button data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navReports"></span></button>
   </div></nav>
@@ -323,6 +350,30 @@ const I18N = {
     openViaBot: 'Ilovani @garmoniyapharm_bot Telegram-boti orqali oching:<br>/start va «Открыть» tugmasini bosing.',
   },
 };
+const I18N_EXTRA = {
+  ru: { navPromo: 'Акции', promoTitle: 'Акционные препараты', noPromo: 'Сейчас акционных препаратов нет.',
+    org: 'Организация', allOrgs: 'Все организации', accounts: 'Счета', contract: 'Договор / документ расчётов', allDogs: 'Все',
+    prMonth: 'Этот месяц', prPrevMonth: 'Прошлый месяц', prQuarter: 'Квартал', prYear: 'Год', pickAcc: 'Выберите хотя бы один счёт',
+    actHead: 'Акт сверки взаимных расчётов', saldo: 'Сальдо', result: 'Итог', debtNowL: 'Текущий долг', ot: 'от', xContent: 'Содержание',
+    dSale: 'Реализация товаров', dBank: 'Оплата (выписка банка)', dOffset: 'Зачёт авансов', dReturn: 'Возврат товаров', dDiscount: 'Финансовая скидка',
+    dMutual: 'Взаиморасчёты', dPko: 'Приходный кассовый ордер', dRko: 'Расходный кассовый ордер', dInit: 'Ввод начальных остатков', dOper: 'Операция',
+    actNote2: 'Данные — из бухгалтерского регистра 1С по выбранным счетам. Зачёт авансов между выбранными счетами в акт не попадает. Долг и просрочка — по документам расчётов и их сроку погашения из 1С.' },
+  uzc: { navPromo: 'Акциялар', promoTitle: 'Акциядаги препаратлар', noPromo: 'Ҳозирча акциядаги препаратлар йўқ.',
+    org: 'Ташкилот', allOrgs: 'Барча ташкилотлар', accounts: 'Ҳисобварақлар', contract: 'Шартнома / ҳисоб-китоб ҳужжати', allDogs: 'Ҳаммаси',
+    prMonth: 'Шу ой', prPrevMonth: 'Ўтган ой', prQuarter: 'Чорак', prYear: 'Йил', pickAcc: 'Камида битта ҳисобварақни танланг',
+    actHead: 'Ўзаро ҳисоб-китобларни солиштириш далолатномаси', saldo: 'Сальдо', result: 'Якун', debtNowL: 'Жорий қарз', ot: 'сана', xContent: 'Мазмуни',
+    dSale: 'Товар сотуви', dBank: 'Тўлов (банк кўчирмаси)', dOffset: 'Аванслар ҳисоби', dReturn: 'Товар қайтариш', dDiscount: 'Молиявий чегирма',
+    dMutual: 'Ўзаро ҳисоб-китоб', dPko: 'Кирим касса ордери', dRko: 'Чиқим касса ордери', dInit: 'Бошланғич қолдиқлар', dOper: 'Операция',
+    actNote2: 'Маълумотлар — танланган ҳисобварақлар бўйича 1С бухгалтерия регистридан. Танланган ҳисобварақлар орасидаги аванслар ҳисоби далолатномага кирмайди. Қарз ва муддати ўтганлар — ҳисоб-китоб ҳужжатлари ва уларнинг 1С даги тўлов муддати бўйича.' },
+  uz: { navPromo: 'Aksiyalar', promoTitle: 'Aksiyadagi preparatlar', noPromo: 'Hozircha aksiyadagi preparatlar yo‘q.',
+    org: 'Tashkilot', allOrgs: 'Barcha tashkilotlar', accounts: 'Hisobvaraqlar', contract: 'Shartnoma / hisob-kitob hujjati', allDogs: 'Hammasi',
+    prMonth: 'Shu oy', prPrevMonth: 'O‘tgan oy', prQuarter: 'Chorak', prYear: 'Yil', pickAcc: 'Kamida bitta hisobvaraqni tanlang',
+    actHead: 'O‘zaro hisob-kitoblarni solishtirish dalolatnomasi', saldo: 'Saldo', result: 'Yakun', debtNowL: 'Joriy qarz', ot: 'sana', xContent: 'Mazmuni',
+    dSale: 'Tovar sotuvi', dBank: 'To‘lov (bank ko‘chirmasi)', dOffset: 'Avanslar hisobi', dReturn: 'Tovar qaytarish', dDiscount: 'Moliyaviy chegirma',
+    dMutual: 'O‘zaro hisob-kitob', dPko: 'Kirim kassa orderi', dRko: 'Chiqim kassa orderi', dInit: 'Boshlang‘ich qoldiqlar', dOper: 'Operatsiya',
+    actNote2: 'Ma’lumotlar — tanlangan hisobvaraqlar bo‘yicha 1C buxgalteriya registridan. Tanlangan hisobvaraqlar orasidagi avanslar hisobi dalolatnomaga kirmaydi. Qarz va muddati o‘tganlar — hisob-kitob hujjatlari va ularning 1C dagi to‘lov muddati bo‘yicha.' },
+};
+for (const l in I18N_EXTRA) Object.assign(I18N[l], I18N_EXTRA[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -375,7 +426,8 @@ function setLang(l) {
   applyStatic();
   if (catalogLoaded) { updateStatus(); renderCatalog(); } else if (!$('catalog').innerHTML) $('status').textContent = t('loading');
   if ($('p-cart').classList.contains('active')) renderCart();
-  $('actForm').dataset.ready = ''; actClient = null;
+  if ($('p-promo').classList.contains('active')) renderPromo();
+  $('actForm').dataset.ready = '';
   if ($('p-reports').classList.contains('active')) renderActForm();
   if (lastAct) renderAct(lastAct);
 }
@@ -404,6 +456,7 @@ function go(page) {
   if (page === 'cart') renderCart();
   if (page === 'catalog') renderCatalog();
   if (page === 'reports') renderActForm();
+  if (page === 'promo') renderPromo();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => { go(b.dataset.page); haptic(); }));
@@ -500,7 +553,7 @@ function prodHtml(p) {
     <div class="prow" data-act="toggle" data-p="${p.id}">
       ${photo}
       <div class="pinfo">
-        <div class="pname">${p.photo ? `<span class="badge-promo">${t('promo')}</span>` : ''}${esc(p.name)}</div>
+        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${esc(p.name)}</div>
         <div class="pmeta"><span class="maker">${esc(p.maker || '—')}</span> · ${cnt}</div>
       </div>
       <div class="pright"><div class="price">${price}</div>${action}</div>
@@ -542,7 +595,7 @@ const catPhotosReady = fetch('photos/index.json', { cache: 'no-cache' }).then(r 
 function filtered() {
   const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
   let list = products;
-  if (filter === 'promo') list = list.filter(p => p.photo);
+  if (filter === 'promo') list = list.filter(isPromo);
   if (filter === 'cart') list = list.filter(p => p.batches.some(b => inCart(b.k)));
   if (words.length) list = list.filter(p => words.every(w => p.s.includes(w)));
   return list;
@@ -591,6 +644,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); haptic();
   const bb = batchById.get(k);
   if ($('p-catalog').classList.contains('active') && bb) rerenderProd(bb.p.id);
+  if ($('p-promo').classList.contains('active')) renderPromo();
   if ($('p-cart').classList.contains('active')) renderCart();
 }, true);
 document.addEventListener('change', e => {
@@ -598,6 +652,7 @@ document.addEventListener('change', e => {
   const k = e.target.dataset.k; setQty(k, Number(e.target.value));
   const bb = batchById.get(k);
   if ($('p-catalog').classList.contains('active') && bb) rerenderProd(bb.p.id);
+  if ($('p-promo').classList.contains('active')) renderPromo();
   if ($('p-cart').classList.contains('active')) renderCart();
 });
 
@@ -706,21 +761,30 @@ async function deletePhoto(pid) {
   tg && tg.showConfirm ? tg.showConfirm(t('delPromoQ'), run) : run(confirm(t('delPromoQ')));
 }
 
-// ---------- акт сверки ----------
-let clients = null, actClient = null;
+// ---------- акт сверки (как в 1С) ----------
+const ACT_DEFAULT_ACC = ['1a93553f-981c-11ea-b961-94b86da523e0', '80508d6d-16aa-11eb-93c5-fcaa14ca9d1b', 'fe1b8ad7-4458-11ed-90ef-d85ed3ae8731'];
+const ACT_DEFAULT_NAMES = { '1a93553f-981c-11ea-b961-94b86da523e0': '4010 Счета к получению от покупателей',
+  '80508d6d-16aa-11eb-93c5-fcaa14ca9d1b': '6310 Авансы полученные от покупателей', 'fe1b8ad7-4458-11ed-90ef-d85ed3ae8731': '8010 Авансы полученные от покупателей запас' };
+let clients = null, actClient = null, lastAct = null;
+let actAccounts = ACT_DEFAULT_ACC.map(k => [k, ACT_DEFAULT_NAMES[k]]), actSel = new Set(ACT_DEFAULT_ACC), actDogs = [];
+const isoDate = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+function accChips() {
+  return actAccounts.map(([k, n]) => `<label class="acc ${actSel.has(k) ? 'on' : ''}"><input type="checkbox" value="${k}" ${actSel.has(k) ? 'checked' : ''}>
+    <b>${esc(n.split(' ')[0])}</b> <span>${esc(n.split(' ').slice(1).join(' '))}</span></label>`).join('');
+}
 function renderActForm() {
   const f = $('actForm');
   if (f.dataset.ready) return;
   const today = new Date(), first = new Date(today.getFullYear(), today.getMonth(), 1);
-  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   let who = '';
   if (me.perms.staff) {
     who = `<div class="field">${t('client')}<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="cq" type="search" placeholder="${esc(t('clientPh'))}" autocomplete="off"></div></div>
-      <div class="picklist" id="clist"></div><div class="chosen" id="chosen"></div>`;
+      <div class="picklist" id="clist"></div><div class="chosen" id="chosen">${actClient ? '✓ ' + esc(actClient.name) : ''}</div>`;
   } else if (me.client) {
     actClient = { key: me.client.key, name: me.client.name };
-    who = `<div class="chosen">${esc(me.client.name)}</div>`;
+    who = `<div class="field">${t('client')}<div class="chosen" style="margin-top:2px">${esc(me.client.name)}</div></div>`;
   } else {
     f.innerHTML = `<div class="empty" style="padding:20px 6px"><div class="big">🔗</div>${t('notLinked')}</div>
       <button class="btn" id="phoneBtn">${t('sharePhone')}</button><div class="note">${t('phoneNote')}</div>`;
@@ -730,17 +794,40 @@ function renderActForm() {
     };
     return;
   }
-  f.innerHTML = `${who}<div class="row2"><label class="field">${t('dFrom')}<input type="date" id="dfrom" value="${iso(first)}"></label>
-      <label class="field">${t('dTo')}<input type="date" id="dto" value="${iso(today)}"></label></div>
+  const orgOpts = [['all', t('allOrgs')], ...(me.orgs || []).map((o, i) => [o[0], orgName(i)])];
+  f.innerHTML = `${who}
+    <label class="field" style="margin-top:10px">${t('org')}<select id="aorg">${orgOpts.map(([k, n]) => `<option value="${k}" ${k === (me.orgs[0] || [])[0] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <div class="field" style="margin-top:10px">${t('accounts')}<div class="accs" id="accs">${accChips()}</div></div>
+    <label class="field" style="margin-top:10px">${t('contract')}<select id="adog"><option value="all">${t('allDogs')}</option>${actDogs.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+    <div class="field" style="margin-top:10px">${t('period')}<div class="presets" id="presets">
+      <button data-pr="m">${t('prMonth')}</button><button data-pr="pm">${t('prPrevMonth')}</button><button data-pr="q">${t('prQuarter')}</button><button data-pr="y">${t('prYear')}</button></div></div>
+    <div class="row2"><label class="field">${t('dFrom')}<input type="date" id="dfrom" value="${isoDate(first)}"></label>
+      <label class="field">${t('dTo')}<input type="date" id="dto" value="${isoDate(today)}"></label></div>
     <button class="btn" id="actBtn">${t('make')}</button><div class="err" id="actErr"></div>`;
   f.dataset.ready = 1;
   $('actBtn').onclick = loadAct;
+  $('accs').addEventListener('change', e => {
+    const cb = e.target; if (!cb.matches('input')) return;
+    cb.checked ? actSel.add(cb.value) : actSel.delete(cb.value);
+    cb.closest('.acc').classList.toggle('on', cb.checked);
+  });
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('[data-pr]'); if (!b) return;
+    const n = new Date(); let a, z = n;
+    if (b.dataset.pr === 'm') a = new Date(n.getFullYear(), n.getMonth(), 1);
+    if (b.dataset.pr === 'pm') { a = new Date(n.getFullYear(), n.getMonth() - 1, 1); z = new Date(n.getFullYear(), n.getMonth(), 0); }
+    if (b.dataset.pr === 'q') a = new Date(n.getFullYear(), Math.floor(n.getMonth() / 3) * 3, 1);
+    if (b.dataset.pr === 'y') a = new Date(n.getFullYear(), 0, 1);
+    $('dfrom').value = isoDate(a); $('dto').value = isoDate(z); haptic();
+  });
   if (me.perms.staff) {
     const cq = $('cq');
     let tm; cq.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(searchClients, 200); });
     cq.addEventListener('focus', async () => { if (!clients) { $('clist').innerHTML = `<div class="note">${t('listLoading')}</div>`; clients = await api('/api/clients'); searchClients(); } });
     $('clist').addEventListener('click', e => { const b = e.target.closest('.pick'); if (!b) return;
-      actClient = { key: b.dataset.k, name: b.dataset.n }; $('chosen').textContent = '✓ ' + actClient.name; $('clist').innerHTML = ''; });
+      actClient = { key: b.dataset.k, name: b.dataset.n }; actDogs = [];
+      $('adog').innerHTML = `<option value="all">${t('allDogs')}</option>`;
+      $('chosen').textContent = '✓ ' + actClient.name; $('clist').innerHTML = ''; });
   }
 }
 function searchClients() {
@@ -751,62 +838,101 @@ function searchClients() {
   $('clist').innerHTML = res.map(c => `<button class="pick" data-k="${c[0]}" data-n="${esc(c[2])}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('') || `<div class="note">${t('nothing')}</div>`;
 }
 async function refreshMe() { try { me = await api('/api/me'); } catch (e) {} if (me.client) { $('actForm').dataset.ready = ''; renderActForm(); toast(t('linked')); } else toast(t('phoneNotFound')); }
-let lastAct = null;
 async function loadAct() {
   $('actErr').textContent = '';
   if (!actClient) { $('actErr').textContent = t('pickClient'); return; }
-  const from = $('dfrom').value, to = $('dto').value;
+  if (!actSel.size) { $('actErr').textContent = t('pickAcc'); return; }
+  const q = new URLSearchParams({ client: actClient.key, from: $('dfrom').value, to: $('dto').value,
+    org: $('aorg').value, dog: $('adog').value, acc: [...actSel].join(',') });
   $('actBtn').disabled = true; $('actBtn').textContent = t('making');
   try {
-    const d = await api(`/api/act?client=${actClient.key}&from=${from}&to=${to}`);
-    lastAct = d; renderAct(d);
+    const d = await api('/api/act?' + q);
+    lastAct = d;
+    // обновляем списки выбора тем, что нашлось у контрагента
+    actAccounts = d.accounts; actSel = new Set(d.selAccounts);
+    $('accs').innerHTML = accChips();
+    const cur = $('adog').value;
+    if (d.dogs.length) { actDogs = d.dogs; $('adog').innerHTML = `<option value="all">${t('allDogs')}</option>` + d.dogs.map(([k, n]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
+    renderAct(d);
   } catch (e) { $('actErr').textContent = e.message; }
   if ($('actBtn')) { $('actBtn').disabled = false; $('actBtn').textContent = t('make'); }
 }
 const dmy = s => s ? s.split('-').reverse().join('.') : '';
-const docType = s => s === 'Реализация' ? t('sale') : s === 'Возврат' ? t('ret') : s;
+const DOC_T = { 'РеализацияТоваровВиртуальная': 'dSale', 'РеализацияТоваров': 'dSale', 'ВыпискаБанка': 'dBank', 'ЗачетАвансов': 'dOffset',
+  'ВозвратТоваровОтПокупателя': 'dReturn', 'ФинансоваяСкидка': 'dDiscount', 'Взаиморасчеты': 'dMutual', 'ПриходныйКассовыйОрдер': 'dPko',
+  'РасходныйКассовыйОрдер': 'dRko', 'ВводНачальныхОстатков': 'dInit', 'ОперацияБух': 'dOper' };
+const docName = typ => DOC_T[typ] ? t(DOC_T[typ]) : typ.replace(/([а-я])([А-Я])/g, '$1 $2');
+const docLabel = l => `${docName(l[1])}${l[2] ? ' №' + l[2] : ''}${l[3] ? ' ' + t('ot') + ' ' + dmy(l[3]) : ''}`;
 function renderAct(d) {
-  const orgs = Object.entries(d.orgs).filter(([, o]) => o.opening || o.debit || o.credit || o.closing || o.docs.length || o.debtNow);
   const saldo = v => v > 0 ? t('debtOf', money(v)) : v < 0 ? t('overpay', money(-v)) : '0';
-  const kor = k => esc(k[0].replace(/^\d+\s*/, '')) + ` (${t('itogo')})`;
-  let h = `<div class="card"><div class="pname">${esc(d.client.name || '')}</div><div class="pmeta">${t('period')}: ${dmy(d.from)} — ${dmy(d.to)}</div></div>`;
-  if (!orgs.length) h += `<div class="card"><div class="empty" style="padding:16px">${t('noMoves')}</div></div>`;
-  for (const [key, o] of orgs) {
-    const status = x => x[6] === 'overdue' ? ` <span class="debt">${t('DEBT')}</span>` : x[6] === 'unpaid' ? ` <small class="exp">${t('unpaid')}</small>` : '';
-    const unpaid = o.unpaid || [];
-    h += `<div class="card actorg"><h3>${esc(orgNameByKey(key, o.name))}</h3>
-      ${o.overdue > 0 ? `<div class="alert"><span>⚠️ ${t('overdue')}</span><span>${money(o.overdue)}</span></div>` : ''}
-      <div class="kv"><span>${t('saldoOn', dmy(d.from))}</span><b>${saldo(o.opening)}</b></div>
-      <table class="act"><tr><th>${t('date')}</th><th>${t('doc')}</th><th>${t('payBy')}</th><th class="n">${t('debit')}</th><th class="n">${t('credit')}</th></tr>
-      ${o.docs.map(x => `<tr class="${x[6] || ''}"><td>${dmy(x[0])}</td><td>${esc(docType(x[2]))} №${esc(x[1])}${status(x)}</td><td>${dmy(x[5] || '')}</td><td class="n">${x[3] ? money(x[3]) : ''}</td><td class="n">${x[4] ? money(x[4]) : ''}</td></tr>`).join('')}
-      ${o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).map(k => `<tr><td></td><td>${kor(k)}</td><td></td><td class="n"></td><td class="n">${money(k[2])}</td></tr>`).join('')}
-      </table>
-      <div class="kv"><span>${t('turnover')}</span><b>Д ${money(o.debit)} / К ${money(o.credit)}</b></div>
-      <div class="kv"><span>${t('saldoOn', dmy(d.to))}</span><b>${saldo(o.closing)}</b></div>
-      ${unpaid.length ? `<div class="pname" style="margin-top:14px">${t('unpaidOn', dmy(d.today))}</div>
-        <table class="act"><tr><th>${t('date')}</th><th>${t('doc')}</th><th>${t('payBy')}</th><th class="n">${t('debtLeft')}</th></tr>
-        ${unpaid.map(u => `<tr class="${u[5] ? 'overdue' : 'unpaid'}"><td>${dmy(u[0])}</td><td>№${esc(u[1])}${u[5] ? ` <span class="debt">${t('DEBT')}</span>` : ''}</td><td>${dmy(u[4])} <small>(${u[6]} ${t('days')})</small></td><td class="n">${money(u[3])}</td></tr>`).join('')}
-        </table>` : ''}
+  const orgTxt = d.org === 'all' ? t('allOrgs') : orgNameByKey(d.org, '');
+  const accTxt = d.accounts.filter(a => d.selAccounts.includes(a[0])).map(a => a[1].split(' ')[0]).join(', ');
+  let run = d.opening;
+  let h = `<div class="card">
+      <div class="pname">${t('actHead')}</div>
+      <div class="pmeta">${t('period')}: <b>${dmy(d.from)} — ${dmy(d.to)}</b></div>
+      <div class="pmeta">${t('org')}: <b>${esc(orgTxt)}</b> · ${t('client')}: <b>${esc(d.client.name || '')}</b></div>
+      <div class="pmeta">${t('accounts')}: <b>${esc(accTxt)}</b>${d.dog !== 'all' ? ` · ${t('contract')}: <b>${esc((d.dogs.find(x => x[0] === d.dog) || ['', ''])[1])}</b>` : ''}</div>
+    </div>
+    <div class="card">
+      ${d.overdue > 0 ? `<div class="alert"><span>⚠️ ${t('overdue')}</span><span>${money(d.overdue)}</span></div>` : ''}
+      <div class="tablewrap"><table class="act">
+        <tr><th>${t('date')}</th><th>${t('doc')}</th><th class="n">${t('debit')}</th><th class="n">${t('credit')}</th><th class="n">${t('saldo')}</th></tr>
+        <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.from))}</td><td class="n">${d.opening > 0 ? money(d.opening) : ''}</td><td class="n">${d.opening < 0 ? money(-d.opening) : ''}</td><td class="n">${money(d.opening)}</td></tr>
+        ${d.lines.map(l => { run = Math.round((run + l[5] - l[6]) * 100) / 100;
+          return `<tr><td>${dmy(l[0])}</td><td>${esc(docLabel(l))}<div class="sub">${esc(l[8])}${l[7] ? ' · ' + esc(l[7]) : ''}${l[9] ? ' · ' + t('payBy') + ' ' + dmy(l[9]) : ''}</div></td>
+            <td class="n">${l[5] ? money(l[5]) : ''}</td><td class="n">${l[6] ? money(l[6]) : ''}</td><td class="n">${money(run)}</td></tr>`; }).join('')}
+        <tr class="sum"><td colspan="2">${t('turnover')}</td><td class="n">${money(d.debit)}</td><td class="n">${money(d.credit)}</td><td></td></tr>
+        <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.to))}</td><td class="n">${d.closing > 0 ? money(d.closing) : ''}</td><td class="n">${d.closing < 0 ? money(-d.closing) : ''}</td><td class="n">${money(d.closing)}</td></tr>
+      </table></div>
+      <div class="kv"><span>${t('result')}</span><b>${saldo(d.closing)}</b></div>
+      ${d.lines.length ? '' : `<div class="note">${t('noMoves')}</div>`}
     </div>`;
+  if (d.unpaid.length) {
+    h += `<div class="card"><div class="pname">${t('unpaidOn', dmy(d.today))}</div>
+      <div class="tablewrap"><table class="act"><tr><th>${t('doc')}</th><th>${t('payBy')}</th><th class="n">${t('debtLeft')}</th></tr>
+      ${d.unpaid.map(u => `<tr class="${u[4] ? 'overdue' : 'unpaid'}"><td>${esc(u[0])}${u[4] ? ` <span class="debt">${t('DEBT')}</span>` : ''}</td><td>${dmy(u[2])}</td><td class="n">${money(u[3])}</td></tr>`).join('')}
+      </table></div>
+      <div class="kv"><span>${t('debtNowL')}</span><b>${money(d.debtNow)}</b></div></div>`;
   }
-  h += `<button class="btn sec" id="actXls">${t('actXls')}</button><div class="note">${t('actNote')}</div>`;
+  h += `<button class="btn sec" id="actXls">${t('actXls')}</button><div class="note">${t('actNote2')}</div>`;
   $('actResult').innerHTML = h;
   $('actXls').onclick = () => {
-    const aoa = [[t('xActTitle')], [d.client.name], [t('period') + ': ' + dmy(d.from) + ' — ' + dmy(d.to)], []];
-    for (const [key, o] of orgs) {
-      aoa.push([orgNameByKey(key, o.name)], [t('xOpening'), '', '', '', o.opening], [t('date'), t('doc'), t('payBy'), t('debit'), t('credit'), t('xStatus')]);
-      o.docs.forEach(x => aoa.push([dmy(x[0]), docType(x[2]) + ' №' + x[1], dmy(x[5] || ''), x[3] || '', x[4] || '', x[6] === 'overdue' ? t('DEBT') : x[6] === 'unpaid' ? t('unpaid') : '']));
-      o.byKor.filter(k => k[2] && !/^90|^64/.test(k[0])).forEach(k => aoa.push(['', k[0] + ` (${t('itogo')})`, '', '', k[2]]));
-      aoa.push([t('xTurn'), '', '', o.debit, o.credit], [t('xClosing'), '', '', '', o.closing]);
-      if (o.overdue > 0) aoa.push([t('xOverdue'), '', '', '', o.overdue]);
-      if ((o.unpaid || []).length) {
-        aoa.push([], [t('unpaidOn', dmy(d.today))], [t('date'), t('doc'), t('payBy'), t('debtLeft'), '', t('xStatus')]);
-        o.unpaid.forEach(u => aoa.push([dmy(u[0]), '№' + u[1], dmy(u[4]), u[3], '', u[5] ? t('DEBT') : t('unpaid')]));
-      }
-      aoa.push([]);
+    let r2 = d.opening;
+    const aoa = [[t('xActTitle')], [t('period') + ': ' + dmy(d.from) + ' — ' + dmy(d.to)], [t('org') + ': ' + orgTxt], [t('client') + ': ' + (d.client.name || '')], [t('accounts') + ': ' + accTxt], [],
+      [t('date'), t('doc'), t('xContent'), t('debit'), t('credit'), t('saldo'), t('contract'), t('payBy')],
+      [t('saldoOn', dmy(d.from)), '', '', d.opening > 0 ? d.opening : '', d.opening < 0 ? -d.opening : '', d.opening]];
+    d.lines.forEach(l => { r2 = Math.round((r2 + l[5] - l[6]) * 100) / 100;
+      aoa.push([dmy(l[0]), docLabel(l), l[4], l[5] || '', l[6] || '', r2, l[7], dmy(l[9])]); });
+    aoa.push([t('turnover'), '', '', d.debit, d.credit], [t('saldoOn', dmy(d.to)), '', '', d.closing > 0 ? d.closing : '', d.closing < 0 ? -d.closing : '', d.closing], [], [t('result') + ': ' + saldo(d.closing)]);
+    if (d.unpaid.length) {
+      aoa.push([], [t('unpaidOn', dmy(d.today))], [t('doc'), t('payBy'), t('debtLeft'), t('xStatus')]);
+      d.unpaid.forEach(u => aoa.push([u[0], dmy(u[2]), u[3], u[4] ? t('DEBT') : t('unpaid')]));
+      if (d.overdue > 0) aoa.push([t('xOverdue'), '', d.overdue]);
     }
-    downloadXlsx(aoa, t('xActSheet'), `${t('xActFile')}_${d.from}_${d.to}.xlsx`, [14, 46, 16, 18, 18, 14]).catch(e => toast(e.message));
+    downloadXlsx(aoa, t('xActSheet'), `${t('xActFile')}_${d.from}_${d.to}.xlsx`, [12, 44, 40, 16, 16, 18, 30, 12]).catch(e => toast(e.message));
   };
+}
+
+// ---------- вкладка «Акции» ----------
+const isPromo = p => !!(p.photo || p.promo1c);
+function renderPromo() {
+  const list = products.filter(isPromo);
+  if (!list.length) { $('promoList').innerHTML = `<div class="empty"><div class="big">🔥</div>${t('noPromo')}</div>`; return; }
+  $('promoList').innerHTML = list.map(p => {
+    const src = photoSrc(p);
+    return `<div class="pcard" data-prod="${p.id}">
+      <div class="pimg">${src ? `<img src="${src}" loading="lazy" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;phbig&quot;>💊</div>'">` : '<div class="phbig">💊</div>'}
+        <span class="badge-promo big">${t('promo')}</span></div>
+      <div class="pbody">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pmeta"><span class="maker">${esc(p.maker || '—')}</span></div>
+        <div class="price" style="margin:6px 0">${p.min === p.max ? money(p.min) : priceFrom(p.min)}</div>
+        ${p.batches.map(b => `<div class="batch mini">
+          <div class="binfo"><span class="ser">${t('ser')} ${esc(b.series || '—')}</span> ${expHtml(b.exp)}${qtyHtml(b)}</div>
+          <div class="pright"><div class="price sm">${money(b.price)}</div>${control(b.k)}</div></div>`).join('')}
+      </div></div>`;
+  }).join('');
 }
 
 // ---------- загрузка каталога ----------
@@ -832,7 +958,8 @@ async function loadCatalog() {
     const [code, name, base, exp, , series, vat, vid] = g;
     const pid = vid && vid !== '00000000-0000-0000-0000-000000000000' ? vid : 'b' + k;
     let p = map.get(pid);
-    if (!p) { const v = dict.vids[vid] || [name, '']; p = { id: pid, name: v[0] || name, maker: v[1], batches: [], photo: photos[pid] || null }; map.set(pid, p); }
+    if (!p) { const v = dict.vids[vid] || [name, '']; p = { id: pid, name: v[0] || name, maker: v[1], batches: [], photo: photos[pid] || null, promo1c: false }; map.set(pid, p); }
+    if (g[8]) p.promo1c = true;
     const st = data.stock[k];
     const b = { k, code, name, price: Math.round(base * (1 + (vat || 0) / 100) * 100) / 100, exp, series, qty: Array.isArray(st) ? st : null, p };
     p.batches.push(b); batchById.set(k, b);
@@ -845,7 +972,7 @@ async function loadCatalog() {
   }
   await catPhotosReady;
   // сначала акционные товары, затем по алфавиту
-  products.sort((a, b) => (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || a.name.localeCompare(b.name, 'ru'));
+  products.sort((a, b) => (isPromo(b) ? 1 : 0) - (isPromo(a) ? 1 : 0) || a.name.localeCompare(b.name, 'ru'));
   for (const k in cart) { const b = batchById.get(k); if (b) Object.assign(cart[k], { price: b.price, name: b.name, series: b.series, exp: b.exp, maker: b.p.maker }); }
   lastStatusTime = new Date(data.t);
   catalogLoaded = true;
