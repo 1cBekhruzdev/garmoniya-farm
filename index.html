@@ -181,8 +181,8 @@
   .urow { background: var(--bg); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; display: flex; gap: 10px; align-items: flex-start; }
   .uinfo { flex: 1; min-width: 0; }
   .urole { flex: none; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 700; background: var(--bg2); color: var(--text); max-width: 46%; }
-  .urole.role-director { color: #fff; background: var(--navy); }
-  .urole.role-admin { color: var(--accent); background: rgba(58,52,134,.12); }
+  .urole.role-admin { color: #fff; background: var(--navy); }
+  .urole.role-director { color: var(--accent); background: rgba(58,52,134,.12); }
   .urole.role-head, .urole.role-manager { color: var(--green); background: rgba(47,154,68,.1); }
   .mini-link { border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 700; padding: 2px 4px; }
   .mini-link.red { color: var(--red); }
@@ -396,15 +396,15 @@ const I18N_ROLES = {
   ru: { usersMenu: 'Пользователи и роли', usersTitle: 'Пользователи и роли', usersPh: 'Имя, @username или ID', noAccess: 'Нет доступа',
     r_director: 'Директор', r_admin: 'Администратор', r_head: 'Начальник отдела', r_manager: 'Менеджер', r_client: 'Клиент',
     you: 'вы', change: 'изменить', unlink: 'отвязать', linkClient: 'Привязать к контрагенту', linkedTo: n => `Привязан к: ${n}`, unlinked: 'Отвязан',
-    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'В списке все, кто нажимал /start или открывал приложение. Новый человек появится здесь после того, как откроет бота. Директор и администратор видят всё и назначают роли (роль директора меняет только директор). Начальник отдела и менеджер видят всё. Клиент видит каталог без остатков и складов, акции, корзину и только свой акт сверки.' },
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'В списке все, кто нажимал /start или открывал приложение. Новый человек появится здесь после того, как откроет бота. Администратор — главная роль: видит всё и назначает любые роли, в том числе директора. Директор видит всё и назначает роли всем, кроме администраторов. Начальник отдела и менеджер видят всё. Клиент видит каталог без остатков и складов, акции, корзину и только свой акт сверки.' },
   uzc: { usersMenu: 'Фойдаланувчилар ва роллар', usersTitle: 'Фойдаланувчилар ва роллар', usersPh: 'Исм, @username ёки ID', noAccess: 'Рухсат йўқ',
     r_director: 'Директор', r_admin: 'Администратор', r_head: 'Бўлим бошлиғи', r_manager: 'Менежер', r_client: 'Мижоз',
     you: 'сиз', change: 'ўзгартириш', unlink: 'узиш', linkClient: 'Контрагентга боғлаш', linkedTo: n => `Боғланди: ${n}`, unlinked: 'Узилди',
-    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Рўйхатда /start босган ёки иловани очган барча фойдаланувчилар. Янги одам ботни очгандан кейин бу ерда пайдо бўлади. Директор ва администратор ҳаммасини кўради ва роль беради (директор ролини фақат директор ўзгартиради). Бўлим бошлиғи ва менежер ҳаммасини кўради. Мижоз қолдиқ ва омборларсиз каталог, акциялар, сават ва фақат ўз солиштириш далолатномасини кўради.' },
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Рўйхатда /start босган ёки иловани очган барча фойдаланувчилар. Янги одам ботни очгандан кейин бу ерда пайдо бўлади. Администратор — асосий роль: ҳаммасини кўради ва ҳар қандай роль беради, жумладан директорга ҳам. Директор ҳаммасини кўради ва администраторлардан бошқа ҳаммага роль беради. Бўлим бошлиғи ва менежер ҳаммасини кўради. Мижоз қолдиқ ва омборларсиз каталог, акциялар, сават ва фақат ўз солиштириш далолатномасини кўради.' },
   uz: { usersMenu: 'Foydalanuvchilar va rollar', usersTitle: 'Foydalanuvchilar va rollar', usersPh: 'Ism, @username yoki ID', noAccess: 'Ruxsat yo‘q',
     r_director: 'Direktor', r_admin: 'Administrator', r_head: 'Bo‘lim boshlig‘i', r_manager: 'Menejer', r_client: 'Mijoz',
     you: 'siz', change: 'o‘zgartirish', unlink: 'uzish', linkClient: 'Kontragentga bog‘lash', linkedTo: n => `Bog‘landi: ${n}`, unlinked: 'Uzildi',
-    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Ro‘yxatda /start bosgan yoki ilovani ochgan barcha foydalanuvchilar. Yangi odam botni ochgandan keyin bu yerda paydo bo‘ladi. Direktor va administrator hammasini ko‘radi va rol beradi (direktor rolini faqat direktor o‘zgartiradi). Bo‘lim boshlig‘i va menejer hammasini ko‘radi. Mijoz qoldiq va omborlarsiz katalog, aksiyalar, savat va faqat o‘z solishtirish dalolatnomasini ko‘radi.' },
+    roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Ro‘yxatda /start bosgan yoki ilovani ochgan barcha foydalanuvchilar. Yangi odam botni ochgandan keyin bu yerda paydo bo‘ladi. Administrator — asosiy rol: hammasini ko‘radi va har qanday rol beradi, jumladan direktorga ham. Direktor hammasini ko‘radi va administratorlardan boshqa hammaga rol beradi. Bo‘lim boshlig‘i va menejer hammasini ko‘radi. Mijoz qoldiq va omborlarsiz katalog, aksiyalar, savat va faqat o‘z solishtirish dalolatnomasini ko‘radi.' },
 };
 for (const l in I18N_ROLES) Object.assign(I18N[l], I18N_ROLES[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
@@ -984,11 +984,11 @@ async function renderUsers(force) {
   const w = norm(($('uq') || {}).value || '').trim().split(/\s+/).filter(Boolean);
   const list = usersData.users.filter(u => !w.length || w.every(x => norm(`${u.name} ${u.username} ${u.id} ${u.client ? u.client.name : ''}`).includes(x)));
   const opt = (u, r) => {
-    const lock = r === 'director' && !me.perms.director;
+    const lock = r === 'admin' && !me.perms.top;
     return `<option value="${r}" ${u.role === r ? 'selected' : ''} ${lock ? 'disabled' : ''}>${t('r_' + r)}</option>`;
   };
   box.innerHTML = list.map(u => {
-    const locked = u.role === 'director' && !me.perms.director;
+    const locked = u.role === 'admin' && !me.perms.top;
     const isMe = u.id === me.id;
     return `<div class="urow" data-uid="${u.id}">
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
