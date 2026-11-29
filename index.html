@@ -186,6 +186,7 @@
   .urole.role-head, .urole.role-manager { color: var(--green); background: rgba(47,154,68,.1); }
   .mini-link { border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 700; padding: 2px 4px; }
   .mini-link.red { color: var(--red); }
+  .rsv { color: var(--amber); font-weight: 600; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -407,6 +408,9 @@ const I18N_ROLES = {
     roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Ro‘yxatda /start bosgan yoki ilovani ochgan barcha foydalanuvchilar. Yangi odam botni ochgandan keyin bu yerda paydo bo‘ladi. Administrator — asosiy rol: hammasini ko‘radi va har qanday rol beradi, jumladan direktorga ham. Direktor hammasini ko‘radi va administratorlardan boshqa hammaga rol beradi. Bo‘lim boshlig‘i va menejer hammasini ko‘radi. Mijoz qoldiq va omborlarsiz katalog, aksiyalar, savat va faqat o‘z solishtirish dalolatnomasini ko‘radi.' },
 };
 for (const l in I18N_ROLES) Object.assign(I18N[l], I18N_ROLES[l]);
+Object.assign(I18N.ru, { reserved: 'в т.ч. бронь' });
+Object.assign(I18N.uzc, { reserved: 'шу жумладан бронь' });
+Object.assign(I18N.uz, { reserved: 'shu jumladan bron' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -566,8 +570,9 @@ function expHtml(exp) {
 function qtyHtml(b) {
   if (!b.qty) return '';
   const tot = b.qty[0] + b.qty[1];
-  if (me.perms.orgs) return `<div class="qty">${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b></div>`;
-  return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b></div>`;
+  const rsv = b.qty[2] ? ` · <span class="rsv">${t('reserved')}: ${fmt.format(b.qty[2])}</span>` : '';
+  if (me.perms.orgs) return `<div class="qty">${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b>${rsv}</div>`;
+  return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b>${rsv}</div>`;
 }
 function control(k) {
   const q = inCart(k);
