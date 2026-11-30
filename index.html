@@ -191,6 +191,21 @@
   .mini-link { border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 700; padding: 2px 4px; }
   .mini-link.red { color: var(--red); }
   .rsv { color: var(--amber); font-weight: 600; }
+
+  .ocard { background: var(--bg); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; cursor: pointer; position: relative; }
+  .otop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ototal { position: absolute; right: 14px; bottom: 12px; font-weight: 800; color: var(--green); }
+  .ost { display: inline-block; border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .ost-new { background: rgba(58,52,134,.12); color: var(--accent); }
+  .ost-accepted { background: rgba(47,154,68,.12); color: var(--green); }
+  .ost-picking { background: rgba(201,138,0,.14); color: var(--amber); }
+  .ost-shipped { background: rgba(30,136,229,.14); color: #1e88e5; }
+  .ost-delivered { background: rgba(47,154,68,.22); color: var(--green); }
+  .ost-cancelled { background: rgba(224,69,58,.12); color: var(--red); }
+  .ostbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .ostbtn { border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+  .hist { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .linkbtn.back { color: var(--accent); font-weight: 700; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -251,6 +266,11 @@
       <div id="cartFooter"></div>
     </section>
 
+    <section class="page" id="p-orders">
+      <h2 class="title" data-i18n="ordersTitle"></h2>
+      <div id="ordersBox"></div>
+    </section>
+
     <section class="page" id="p-reports">
       <h2 class="title" data-i18n="actTitle"></h2>
       <div class="card" id="actForm"></div>
@@ -261,6 +281,7 @@
   <nav class="bottom"><div class="wrap">
     <button data-page="catalog" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-i18n="navCatalog"></span></button>
     <button data-page="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/></svg><span data-i18n="cart"></span><span class="badge" id="badge"></span></button>
+    <button data-page="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span data-i18n="navOrders"></span></button>
     <button data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navReports"></span></button>
   </div></nav>
 
@@ -413,6 +434,24 @@ for (const l in I18N_ROLES) Object.assign(I18N[l], I18N_ROLES[l]);
 Object.assign(I18N.ru, { accList: 'Список выбора (счета)', reserved: 'в т.ч. бронь' });
 Object.assign(I18N.uzc, { accList: 'Танлов рўйхати (ҳисобварақлар)', reserved: 'шу жумладан бронь' });
 Object.assign(I18N.uz, { accList: 'Tanlov ro‘yxati (hisobvaraqlar)', reserved: 'shu jumladan bron' });
+const I18N_ORD = {
+  ru: { navOrders: 'Заказы', ordersTitle: 'Заказы', noOrders: 'Заказов пока нет.', positions: n => `${n} поз.`, changeStatus: 'Изменить статус',
+    statusNote: 'Комментарий для клиента (необязательно)', backToOrders: 'Все заказы', fromUser: 'От', history: 'История',
+    repeatOrder: 'Повторить заказ', repeated: n => `Добавлено в корзину: ${n} поз.`, repeatNone: 'Этих товаров сейчас нет в наличии',
+    statusSaved: s => `Статус: ${s}. Клиент получил уведомление.`,
+    st_new: 'Новый', st_accepted: 'Принят', st_picking: 'Собирается', st_shipped: 'Отгружен', st_delivered: 'Доставлен', st_cancelled: 'Отменён' },
+  uzc: { navOrders: 'Буюртмалар', ordersTitle: 'Буюртмалар', noOrders: 'Ҳозирча буюртмалар йўқ.', positions: n => `${n} та`, changeStatus: 'Ҳолатни ўзгартириш',
+    statusNote: 'Мижоз учун изоҳ (ихтиёрий)', backToOrders: 'Барча буюртмалар', fromUser: 'Кимдан', history: 'Тарих',
+    repeatOrder: 'Буюртмани такрорлаш', repeated: n => `Саватга қўшилди: ${n} та`, repeatNone: 'Бу маҳсулотлар ҳозир мавжуд эмас',
+    statusSaved: s => `Ҳолат: ${s}. Мижозга хабар юборилди.`,
+    st_new: 'Янги', st_accepted: 'Қабул қилинди', st_picking: 'Йиғилмоқда', st_shipped: 'Жўнатилди', st_delivered: 'Етказилди', st_cancelled: 'Бекор қилинди' },
+  uz: { navOrders: 'Buyurtmalar', ordersTitle: 'Buyurtmalar', noOrders: 'Hozircha buyurtmalar yo‘q.', positions: n => `${n} ta`, changeStatus: 'Holatni o‘zgartirish',
+    statusNote: 'Mijoz uchun izoh (ixtiyoriy)', backToOrders: 'Barcha buyurtmalar', fromUser: 'Kimdan', history: 'Tarix',
+    repeatOrder: 'Buyurtmani takrorlash', repeated: n => `Savatga qo‘shildi: ${n} ta`, repeatNone: 'Bu mahsulotlar hozir mavjud emas',
+    statusSaved: s => `Holat: ${s}. Mijozga xabar yuborildi.`,
+    st_new: 'Yangi', st_accepted: 'Qabul qilindi', st_picking: 'Yig‘ilmoqda', st_shipped: 'Jo‘natildi', st_delivered: 'Yetkazildi', st_cancelled: 'Bekor qilindi' },
+};
+for (const l in I18N_ORD) Object.assign(I18N[l], I18N_ORD[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -499,6 +538,7 @@ function go(page) {
   if (page === 'reports') renderActForm();
   if (page === 'promo') renderPromo();
   if (page === 'users') renderUsers(true);
+  if (page === 'orders') renderOrders(true);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav.bottom button').forEach(b => b.addEventListener('click', () => { go(b.dataset.page); haptic(); }));
@@ -742,7 +782,7 @@ async function sendOrder() {
     await api('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ comment: ($('comment') || {}).value || '', items: rows.map(r => ({ key: r.k, name: r.name, series: r.series, qty: r.q, price: r.price })) }) });
     haptic('success');
-    const done = () => { cart = {}; saveCart(); updateBadge(); renderCart(); };
+    const done = () => { cart = {}; saveCart(); updateBadge(); renderCart(); go('orders'); };
     tg && tg.showAlert ? tg.showAlert(t('sent'), done) : (alert(t('sent')), done());
   } catch (e) {
     haptic('error'); toast(e.message); btn.disabled = false; btn.textContent = t('send');
@@ -1040,6 +1080,77 @@ document.addEventListener('click', async e => {
       usersData.users.find(x => x.id === id).client = r.client; toast(r.client ? t('linkedTo', r.client.name) : t('unlinked')); haptic('success');
     } catch (err) { toast(err.message); }
     renderUsers();
+  }
+});
+
+// ---------- заказы ----------
+const OST = ['new', 'accepted', 'picking', 'shipped', 'delivered', 'cancelled'];
+const OST_ICON = { new: '🆕', accepted: '✅', picking: '📦', shipped: '🚚', delivered: '🏁', cancelled: '❌' };
+let ordersFilter = '', ordersCache = null;
+const fmtDT = ms => { const d = new Date(ms); return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
+const stBadge = s => `<span class="ost ost-${s}">${OST_ICON[s] || ''} ${t('st_' + s)}</span>`;
+
+async function renderOrders(force) {
+  const box = $('ordersBox');
+  const chips = `<div class="chips" id="ochips"><button class="chip ${ordersFilter ? '' : 'on'}" data-of="">${t('chipAll')}</button>${OST.map(s =>
+    `<button class="chip ${ordersFilter === s ? 'on' : ''}" data-of="${s}">${OST_ICON[s]} ${t('st_' + s)}</button>`).join('')}</div>`;
+  if (!ordersCache || force) {
+    box.innerHTML = chips + `<div class="note">${t('listLoading')}</div>`;
+    try { ordersCache = (await api('/api/orders')).orders; } catch (e) { box.innerHTML = chips + `<div class="err">${esc(e.message)}</div>`; return; }
+  }
+  const list = ordersCache.filter(o => !ordersFilter || o.s === ordersFilter);
+  box.innerHTML = chips + (list.length ? '<div class="list" style="margin-top:8px">' + list.map(o => `
+    <div class="ocard" data-oid="${o.id}">
+      <div class="otop"><b>№ ${esc(o.no)}</b>${stBadge(o.s)}</div>
+      <div class="pmeta">${fmtDT(o.d)} · ${t('positions', o.k)}</div>
+      ${me.perms.staff ? `<div class="pmeta">${esc(o.c || o.n || '')}${o.c && o.n ? ' · ' + esc(o.n) : ''}</div>` : ''}
+      <div class="ototal">${money(o.t)}</div>
+    </div>`).join('') + '</div>' : `<div class="empty"><div class="big">📦</div>${t('noOrders')}</div>`);
+}
+async function openOrder(id) {
+  const box = $('ordersBox');
+  box.innerHTML = `<div class="note">${t('listLoading')}</div>`;
+  let o;
+  try { o = await api('/api/orders/' + encodeURIComponent(id)); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const next = me.perms.staff ? `<div class="field" style="margin-top:12px">${t('changeStatus')}
+      <div class="ostbtns">${OST.filter(s => s !== o.status).map(s => `<button class="ostbtn ost-${s}" data-ost="${s}" data-oid="${o.id}">${OST_ICON[s]} ${t('st_' + s)}</button>`).join('')}</div>
+      <textarea id="onote" placeholder="${esc(t('statusNote'))}"></textarea></div>` : '';
+  box.innerHTML = `<button class="linkbtn back" id="oback">← ${t('backToOrders')}</button>
+    <div class="card">
+      <div class="otop"><span class="pname">№ ${esc(o.no)}</span>${stBadge(o.status)}</div>
+      <div class="pmeta">${fmtDT(o.created)}</div>
+      ${me.perms.staff ? `<div class="pmeta">${t('fromUser')}: <b>${esc(o.user.name || '')}</b>${o.user.username ? ' @' + esc(o.user.username) : ''}${o.client ? ` · ${t('client')}: <b>${esc(o.client.name)}</b>` : ''}</div>` : ''}
+      ${o.comment ? `<div class="pmeta">💬 ${esc(o.comment)}</div>` : ''}
+    </div>
+    <div class="card"><table class="act"><tr><th>${t('xCols')[1]}</th><th class="n">${t('xCols')[6]}</th><th class="n">${t('xCols')[8]}</th></tr>
+      ${o.items.map(it => `<tr><td>${esc(it.name)}${it.series ? `<div class="sub">${t('ser')} ${esc(it.series)}</div>` : ''}</td><td class="n">${it.qty}</td><td class="n">${money(it.qty * it.price)}</td></tr>`).join('')}
+      <tr class="sum"><td>${t('xTotal')}</td><td></td><td class="n">${money(o.total)}</td></tr></table></div>
+    <div class="card"><div class="pname" style="margin-bottom:6px">${t('history')}</div>
+      ${o.history.map(h => `<div class="hist">${stBadge(h.s)} <span class="pmeta">${fmtDT(h.t)}${h.by ? ' · ' + esc(h.by) : ''}</span>${h.note ? `<div class="pmeta">💬 ${esc(h.note)}</div>` : ''}</div>`).join('')}
+      ${next}
+    </div>
+    <button class="btn sec" id="orepeat">🔁 ${t('repeatOrder')}</button>`;
+  $('oback').onclick = () => renderOrders();
+  $('orepeat').onclick = () => {
+    let n = 0;
+    for (const it of o.items) { if (batchById.get(it.key)) { setQty(it.key, inCart(it.key) + it.qty); n++; } }
+    toast(n ? t('repeated', n) : t('repeatNone')); if (n) go('cart');
+  };
+}
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-of]');
+  if (f && $('p-orders').classList.contains('active')) { ordersFilter = f.dataset.of; renderOrders(); haptic(); return; }
+  const c = e.target.closest('.ocard');
+  if (c) { openOrder(c.dataset.oid); haptic(); return; }
+  const b = e.target.closest('[data-ost]');
+  if (b) {
+    b.disabled = true;
+    try {
+      await api('/api/orderstatus', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: b.dataset.oid, status: b.dataset.ost, note: ($('onote') || {}).value || '' }) });
+      haptic('success'); toast(t('statusSaved', t('st_' + b.dataset.ost)));
+      ordersCache = null; openOrder(b.dataset.oid);
+    } catch (err) { toast(err.message); b.disabled = false; }
   }
 });
 
