@@ -207,6 +207,11 @@
   .ostbtn { border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
   .hist { padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .linkbtn.back { color: var(--accent); font-weight: 700; }
+
+  table.act tr.rowgreen td { background: #e8f7ec; }
+  table.act tr.rowred td { background: #fde6e3; }
+  table.act tr.final td { background: rgba(58,52,134,.1); font-size: 14px; }
+  .late { color: #c62828; font-weight: 800; white-space: nowrap; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -294,7 +299,7 @@
 // ===================== ПЕРЕВОДЫ: ru — русский, uzc — ўзбекча (кирилл), uz — o‘zbekcha (lotin) =====================
 const I18N = {
   ru: {
-    sum: 'сум', preorder: 'Предзаказ — скачать Excel', searchPh: 'Название, производитель, серия или код',
+    sum: 'сум', preorder: 'Предзаказ — скачать Excel', searchPh: 'Название или производитель',
     chipAll: 'Все', chipPromo: '🔥 Акции', chipCart: 'В корзине', cart: 'Корзина', navCatalog: 'Подбор', navReports: 'Отчёты',
     actTitle: 'Акт сверки', loading: 'Загрузка каталога…',
     status: (p, b, t) => `${p} товаров · ${b} партий · цены 100% с НДС · обновлено ${t}`,
@@ -327,7 +332,7 @@ const I18N = {
     openViaBot: 'Откройте приложение через Telegram-бота @garmoniyapharm_bot:<br>нажмите /start и кнопку «Открыть».',
   },
   uzc: {
-    sum: 'сўм', preorder: 'Олдиндан буюртма — Excel юклаб олиш', searchPh: 'Номи, ишлаб чиқарувчи, серия ёки код',
+    sum: 'сўм', preorder: 'Олдиндан буюртма — Excel юклаб олиш', searchPh: 'Номи ёки ишлаб чиқарувчи',
     chipAll: 'Ҳаммаси', chipPromo: '🔥 Акциялар', chipCart: 'Саватда', cart: 'Сават', navCatalog: 'Каталог', navReports: 'Ҳисоботлар',
     actTitle: 'Солиштириш далолатномаси', loading: 'Каталог юкланмоқда…',
     status: (p, b, t) => `${p} та маҳсулот · ${b} та партия · нархлар 100% ҚҚС билан · янгиланди ${t}`,
@@ -360,7 +365,7 @@ const I18N = {
     openViaBot: 'Иловани @garmoniyapharm_bot Telegram-боти орқали очинг:<br>/start ва «Открыть» тугмасини босинг.',
   },
   uz: {
-    sum: 'so‘m', preorder: 'Oldindan buyurtma — Excel yuklab olish', searchPh: 'Nomi, ishlab chiqaruvchi, seriya yoki kod',
+    sum: 'so‘m', preorder: 'Oldindan buyurtma — Excel yuklab olish', searchPh: 'Nomi yoki ishlab chiqaruvchi',
     chipAll: 'Hammasi', chipPromo: '🔥 Aksiyalar', chipCart: 'Savatda', cart: 'Savat', navCatalog: 'Katalog', navReports: 'Hisobotlar',
     actTitle: 'Solishtirish dalolatnomasi', loading: 'Katalog yuklanmoqda…',
     status: (p, b, t) => `${p} ta mahsulot · ${b} ta partiya · narxlar 100% QQS bilan · yangilandi ${t}`,
@@ -432,9 +437,9 @@ const I18N_ROLES = {
     roleSaved: (n, r) => `${n}: ${r}`, usersNote: 'Ro‘yxatda /start bosgan yoki ilovani ochgan barcha foydalanuvchilar. Yangi odam botni ochgandan keyin bu yerda paydo bo‘ladi. Administrator — asosiy rol: hammasini ko‘radi va har qanday rol beradi, jumladan direktorga ham. Direktor hammasini ko‘radi va administratorlardan boshqa hammaga rol beradi. Bo‘lim boshlig‘i va menejer hammasini ko‘radi. Mijoz qoldiq va omborlarsiz katalog, aksiyalar, savat va faqat o‘z solishtirish dalolatnomasini ko‘radi.' },
 };
 for (const l in I18N_ROLES) Object.assign(I18N[l], I18N_ROLES[l]);
-Object.assign(I18N.ru, { accList: 'Список выбора (счета)', reserved: 'в т.ч. бронь' });
-Object.assign(I18N.uzc, { accList: 'Танлов рўйхати (ҳисобварақлар)', reserved: 'шу жумладан бронь' });
-Object.assign(I18N.uz, { accList: 'Tanlov ro‘yxati (hisobvaraqlar)', reserved: 'shu jumladan bron' });
+Object.assign(I18N.ru, { daysLate: n => `${n} дн.`, lateCol: 'Просрочка', accList: 'Список выбора (счета)', reserved: 'в т.ч. бронь' });
+Object.assign(I18N.uzc, { daysLate: n => `${n} кун`, lateCol: 'Кечикиш', accList: 'Танлов рўйхати (ҳисобварақлар)', reserved: 'шу жумладан бронь' });
+Object.assign(I18N.uz, { daysLate: n => `${n} kun`, lateCol: 'Kechikish', accList: 'Tanlov ro‘yxati (hisobvaraqlar)', reserved: 'shu jumladan bron' });
 const I18N_ORD = {
   ru: { navOrders: 'Заказы', ordersTitle: 'Заказы', noOrders: 'Заказов пока нет.', positions: n => `${n} поз.`, changeStatus: 'Изменить статус',
     statusNote: 'Комментарий для клиента (необязательно)', backToOrders: 'Все заказы', fromUser: 'От', history: 'История',
@@ -886,7 +891,7 @@ function renderActForm() {
   const orgOpts = [['all', t('allOrgs')], ...(me.orgs || []).map((o, i) => [o[0], orgName(i)])];
   f.innerHTML = `${who}
     <label class="field" style="margin-top:10px">${t('org')}<select id="aorg">${orgOpts.map(([k, n]) => `<option value="${k}" ${k === (me.orgs[0] || [])[0] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
-    <label class="field" style="margin-top:10px">${t('accList')}<select id="aacc">${ACC_LISTS.map(v => `<option ${v === actAccList ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    ${me.perms.staff ? '' : '<!-- клиентам счета не показываем -->'}<label class="field" style="margin-top:10px;${me.perms.staff ? '' : 'display:none'}">${t('accList')}<select id="aacc">${ACC_LISTS.map(v => `<option ${v === actAccList ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field" style="margin-top:10px">${t('contract')}<select id="adog"><option value="all">${t('allDogs')}</option>${actDogs.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
     <div class="field" style="margin-top:10px">${t('period')}<div class="presets" id="presets">
       <button data-pr="m">${t('prMonth')}</button><button data-pr="pm">${t('prPrevMonth')}</button><button data-pr="q">${t('prQuarter')}</button><button data-pr="y">${t('prYear')}</button></div></div>
@@ -950,50 +955,55 @@ function renderAct(d) {
   const saldo = v => v > 0 ? t('debtOf', money(v)) : v < 0 ? t('overpay', money(-v)) : '0';
   const orgTxt = d.org === 'all' ? t('allOrgs') : orgNameByKey(d.org, '');
   const accTxt = actAccList;
-  let run = d.opening;
+  // дни просрочки: только по неоплаченным накладным, у которых срок оплаты уже прошёл
+  const today = Date.parse(d.today + 'T00:00:00Z');
+  const unpaidByName = new Map(d.unpaid.map(u => [u[0], u]));
+  const daysLate = due => due ? Math.floor((today - Date.parse(due + 'T00:00:00Z')) / 864e5) : 0;
+  const lineLate = l => { const u = l[7] && unpaidByName.get(l[7]); return u && u[4] ? daysLate(u[2]) : 0; };
+  const lateCell = n => n > 0 ? `<span class="late">${t('daysLate', n)}</span>` : '—';
   let h = `<div class="card">
       <div class="pname">${t('actHead')}</div>
       <div class="pmeta">${t('period')}: <b>${dmy(d.from)} — ${dmy(d.to)}</b></div>
       <div class="pmeta">${t('org')}: <b>${esc(orgTxt)}</b> · ${t('client')}: <b>${esc(d.client.name || '')}</b></div>
-      <div class="pmeta">${t('accounts')}: <b>${esc(accTxt)}</b>${d.dog !== 'all' ? ` · ${t('contract')}: <b>${esc((d.dogs.find(x => x[0] === d.dog) || ['', ''])[1])}</b>` : ''}</div>
+      ${me.perms.staff ? `<div class="pmeta">${t('accounts')}: <b>${esc(accTxt)}</b>${d.dog !== 'all' ? ` · ${t('contract')}: <b>${esc((d.dogs.find(x => x[0] === d.dog) || ['', ''])[1])}</b>` : ''}</div>` : ''}
     </div>
     <div class="card">
       ${d.overdue > 0 ? `<div class="alert"><span>⚠️ ${t('overdue')}</span><span>${money(d.overdue)}</span></div>` : ''}
       <div class="tablewrap"><table class="act">
-        <tr><th>${t('date')}</th><th>${t('doc')}</th><th class="n">${t('debit')}</th><th class="n">${t('credit')}</th><th class="n">${t('saldo')}</th></tr>
-        <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.from))}</td><td class="n">${d.opening > 0 ? money(d.opening) : ''}</td><td class="n">${d.opening < 0 ? money(-d.opening) : ''}</td><td class="n">${money(d.opening)}</td></tr>
-        ${d.lines.map(l => { run = Math.round((run + l[5] - l[6]) * 100) / 100;
-          return `<tr><td>${dmy(l[0])}</td><td>${esc(docLabel(l))}<div class="sub">${esc(l[8])}${l[7] ? ' · ' + esc(l[7]) : ''}${l[9] ? ' · ' + t('payBy') + ' ' + dmy(l[9]) : ''}</div></td>
-            <td class="n">${l[5] ? money(l[5]) : ''}</td><td class="n">${l[6] ? money(l[6]) : ''}</td><td class="n">${money(run)}</td></tr>`; }).join('')}
+        <tr><th>${t('date')}</th><th>${t('doc')}</th><th class="n">${t('debit')}</th><th class="n">${t('credit')}</th><th class="n">${t('lateCol')}</th></tr>
+        <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.from))}</td><td class="n">${d.opening > 0 ? money(d.opening) : ''}</td><td class="n">${d.opening < 0 ? money(-d.opening) : ''}</td><td></td></tr>
+        ${d.lines.map(l => { const late = lineLate(l);
+          return `<tr class="${late > 0 ? 'rowred' : 'rowgreen'}"><td>${dmy(l[0])}</td><td>${esc(docLabel(l))}<div class="sub">${me.perms.staff ? esc(l[8]) + (l[7] ? ' · ' : '') : ''}${l[7] ? esc(l[7]) : ''}${l[9] ? ' · ' + t('payBy') + ' ' + dmy(l[9]) : ''}</div></td>
+            <td class="n">${l[5] ? money(l[5]) : ''}</td><td class="n">${l[6] ? money(l[6]) : ''}</td><td class="n">${l[5] && l[9] ? lateCell(late) : ''}</td></tr>`; }).join('')}
         <tr class="sum"><td colspan="2">${t('turnover')}</td><td class="n">${money(d.debit)}</td><td class="n">${money(d.credit)}</td><td></td></tr>
-        <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.to))}</td><td class="n">${d.closing > 0 ? money(d.closing) : ''}</td><td class="n">${d.closing < 0 ? money(-d.closing) : ''}</td><td class="n">${money(d.closing)}</td></tr>
+        <tr class="sum final"><td colspan="2">${t('saldoOn', dmy(d.to))}</td><td class="n">${d.closing > 0 ? money(d.closing) : ''}</td><td class="n">${d.closing < 0 ? money(-d.closing) : ''}</td><td></td></tr>
       </table></div>
       <div class="kv"><span>${t('result')}</span><b>${saldo(d.closing)}</b></div>
       ${d.lines.length ? '' : `<div class="note">${t('noMoves')}</div>`}
     </div>`;
   if (d.unpaid.length) {
     h += `<div class="card"><div class="pname">${t('unpaidOn', dmy(d.today))}</div>
-      <div class="tablewrap"><table class="act"><tr><th>${t('doc')}</th><th>${t('payBy')}</th><th class="n">${t('debtLeft')}</th></tr>
-      ${d.unpaid.map(u => `<tr class="${u[4] ? 'overdue' : 'unpaid'}"><td>${esc(u[0])}${u[4] ? ` <span class="debt">${t('DEBT')}</span>` : ''}</td><td>${dmy(u[2])}</td><td class="n">${money(u[3])}</td></tr>`).join('')}
+      <div class="tablewrap"><table class="act"><tr><th>${t('doc')}</th><th>${t('payBy')}</th><th class="n">${t('lateCol')}</th><th class="n">${t('debtLeft')}</th></tr>
+      ${d.unpaid.map(u => `<tr class="${u[4] ? 'rowred' : 'rowgreen'}"><td>${esc(u[0])}${u[4] ? ` <span class="debt">${t('DEBT')}</span>` : ''}</td><td>${dmy(u[2])}</td><td class="n">${u[4] ? lateCell(daysLate(u[2])) : '—'}</td><td class="n">${money(u[3])}</td></tr>`).join('')}
       </table></div>
       <div class="kv"><span>${t('debtNowL')}</span><b>${money(d.debtNow)}</b></div></div>`;
   }
   h += `<button class="btn sec" id="actXls">${t('actXls')}</button><div class="note">${t('actNote2')}</div>`;
   $('actResult').innerHTML = h;
   $('actXls').onclick = () => {
-    let r2 = d.opening;
-    const aoa = [[t('xActTitle')], [t('period') + ': ' + dmy(d.from) + ' — ' + dmy(d.to)], [t('org') + ': ' + orgTxt], [t('client') + ': ' + (d.client.name || '')], [t('accounts') + ': ' + accTxt], [],
-      [t('date'), t('doc'), t('xContent'), t('debit'), t('credit'), t('saldo'), t('contract'), t('payBy')],
-      [t('saldoOn', dmy(d.from)), '', '', d.opening > 0 ? d.opening : '', d.opening < 0 ? -d.opening : '', d.opening]];
-    d.lines.forEach(l => { r2 = Math.round((r2 + l[5] - l[6]) * 100) / 100;
-      aoa.push([dmy(l[0]), docLabel(l), l[4], l[5] || '', l[6] || '', r2, l[7], dmy(l[9])]); });
-    aoa.push([t('turnover'), '', '', d.debit, d.credit], [t('saldoOn', dmy(d.to)), '', '', d.closing > 0 ? d.closing : '', d.closing < 0 ? -d.closing : '', d.closing], [], [t('result') + ': ' + saldo(d.closing)]);
+    const aoa = [[t('xActTitle')], [t('period') + ': ' + dmy(d.from) + ' — ' + dmy(d.to)], [t('org') + ': ' + orgTxt], [t('client') + ': ' + (d.client.name || '')]];
+    if (me.perms.staff) aoa.push([t('accounts') + ': ' + accTxt]);
+    aoa.push([], [t('date'), t('doc'), t('debit'), t('credit'), t('payBy'), t('lateCol')],
+      [t('saldoOn', dmy(d.from)), '', d.opening > 0 ? d.opening : '', d.opening < 0 ? -d.opening : '']);
+    d.lines.forEach(l => { const late = lineLate(l);
+      aoa.push([dmy(l[0]), docLabel(l), l[5] || '', l[6] || '', dmy(l[9]), late > 0 ? late : '']); });
+    aoa.push([t('turnover'), '', d.debit, d.credit], [t('saldoOn', dmy(d.to)), '', d.closing > 0 ? d.closing : '', d.closing < 0 ? -d.closing : ''], [], [t('result') + ': ' + saldo(d.closing)]);
     if (d.unpaid.length) {
-      aoa.push([], [t('unpaidOn', dmy(d.today))], [t('doc'), t('payBy'), t('debtLeft'), t('xStatus')]);
-      d.unpaid.forEach(u => aoa.push([u[0], dmy(u[2]), u[3], u[4] ? t('DEBT') : t('unpaid')]));
-      if (d.overdue > 0) aoa.push([t('xOverdue'), '', d.overdue]);
+      aoa.push([], [t('unpaidOn', dmy(d.today))], [t('doc'), t('payBy'), t('lateCol'), t('debtLeft'), t('xStatus')]);
+      d.unpaid.forEach(u => aoa.push([u[0], dmy(u[2]), u[4] ? daysLate(u[2]) : '', u[3], u[4] ? t('DEBT') : t('unpaid')]));
+      if (d.overdue > 0) aoa.push([t('xOverdue'), '', '', d.overdue]);
     }
-    downloadXlsx(aoa, t('xActSheet'), `${t('xActFile')}_${d.from}_${d.to}.xlsx`, [12, 44, 40, 16, 16, 18, 30, 12]).catch(e => toast(e.message));
+    downloadXlsx(aoa, t('xActSheet'), `${t('xActFile')}_${d.from}_${d.to}.xlsx`, [12, 50, 18, 18, 14, 14]).catch(e => toast(e.message));
   };
 }
 
@@ -1190,7 +1200,7 @@ async function loadCatalog() {
   for (const p of products) {
     p.batches.sort((a, b) => (a.exp || '').localeCompare(b.exp || ''));
     p.min = Math.min(...p.batches.map(b => b.price)); p.max = Math.max(...p.batches.map(b => b.price));
-    p.s = norm([p.name, p.maker, ...p.batches.map(b => b.code + ' ' + b.series + ' ' + b.name)].join(' '));
+    p.s = norm([p.name, p.maker, ...p.batches.map(b => b.name)].join(' '));
   }
   await catPhotosReady;
   // строго по алфавиту, как в 1С: цифры → латиница → кириллица
