@@ -27,13 +27,13 @@
 
   header { background: #fff; border-bottom: 3px solid var(--green); position: sticky; top: 0; z-index: 20;
            padding: calc(8px + var(--top)) 12px 8px; display: flex; align-items: center; gap: 8px; }
-  header img { height: 30px; width: auto; display: block; margin: 0 auto; max-width: 60%; }
+  header img { height: 40px; width: auto; display: block; margin: 0 auto; max-width: 52%; object-fit: contain; }
   .hbtn { position: absolute; bottom: 6px; width: 36px; height: 34px; border: none; border-radius: 10px;
           background: #f1f0fb; color: var(--navy); display: grid; place-items: center; }
   .hbtn svg { width: 20px; height: 20px; }
   #menuBtn { right: 10px; }
   #fsBtn { left: 10px; display: none; }
-  .menu { position: fixed; right: 10px; top: calc(54px + var(--top)); z-index: 40; background: var(--bg);
+  .menu { position: fixed; right: 10px; top: calc(64px + var(--top)); z-index: 40; background: var(--bg);
           border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); min-width: 230px; overflow: hidden; display: none; }
   .menu.open { display: block; }
   .menu button { display: flex; gap: 10px; align-items: center; width: 100%; border: none; background: none;
@@ -44,7 +44,7 @@
   main { max-width: 860px; margin: 0 auto; padding: 10px 10px calc(86px + var(--bottom)); }
   .page { display: none; } .page.active { display: block; }
 
-  .toolbar { position: sticky; top: calc(50px + var(--top)); z-index: 10; background: var(--bg2); padding: 4px 0 8px; }
+  .toolbar { position: sticky; top: calc(60px + var(--top)); z-index: 10; background: var(--bg2); padding: 4px 0 8px; }
   .search { position: relative; }
   .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--hint); }
   .search input { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 12px 38px;
@@ -71,7 +71,7 @@
   .thumb.ph { display: grid; place-items: center; font-size: 26px; background: rgba(58,52,134,.05); border-style: dashed; opacity: .7; }
   #langBtn { right: 52px; width: auto; padding: 0 10px; font-size: 13px; font-weight: 800; gap: 4px; display: flex; align-items: center; }
   #langBtn svg { width: 16px; height: 16px; }
-  .langmenu { position: fixed; right: 52px; top: calc(54px + var(--top)); z-index: 40; background: var(--bg); border-radius: 14px;
+  .langmenu { position: fixed; right: 52px; top: calc(64px + var(--top)); z-index: 40; background: var(--bg); border-radius: 14px;
               box-shadow: 0 10px 30px rgba(0,0,0,.2); min-width: 190px; overflow: hidden; display: none; }
   .langmenu.open { display: block; }
   .langmenu button { display: flex; justify-content: space-between; width: 100%; border: none; background: none; padding: 13px 16px; font-size: 15px; text-align: left; }
