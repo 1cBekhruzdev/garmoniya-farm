@@ -212,6 +212,15 @@
   table.act tr.rowred td { background: #fde6e3; }
   table.act tr.final td { background: rgba(58,52,134,.1); font-size: 14px; }
   .late { color: #c62828; font-weight: 800; white-space: nowrap; }
+
+  body.noauth nav.bottom, body.noauth .toolbar, body.noauth #menuBtn { display: none !important; }
+  .authbox { background: var(--bg); border-radius: 20px; box-shadow: var(--shadow); padding: 28px 20px; text-align: center; max-width: 460px; margin: 30px auto; }
+  .authlogo { max-width: 240px; width: 70%; height: auto; margin-bottom: 14px; }
+  .authtitle { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .authbox p { color: var(--hint); font-size: 15px; line-height: 1.5; margin: 10px 0 6px; }
+  .reqbox { background: #fff8e6; border: 1px solid #f3d27a; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .reqrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed #f3d27a; flex-wrap: wrap; }
+  .reqbtns { display: flex; gap: 6px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -458,6 +467,27 @@ const I18N_ORD = {
     st_new: 'Yangi', st_accepted: 'Qabul qilindi', st_picking: 'Yig‘ilmoqda', st_shipped: 'Jo‘natildi', st_delivered: 'Yetkazildi', st_cancelled: 'Bekor qilindi' },
 };
 for (const l in I18N_ORD) Object.assign(I18N[l], I18N_ORD[l]);
+const I18N_AUTH = {
+  ru: { authTitle: 'Вход', authText: 'Чтобы открыть каталог, войдите по номеру телефона. Если номер есть в нашей базе, доступ откроется сразу.',
+    authBtn: 'Войти по номеру телефона', authNote: 'Номер нужен только для входа и привязки к вашей организации.',
+    authPendingTitle: 'Заявка на рассмотрении', authPendingText: 'Менеджер проверит заявку и откроет доступ. Мы пришлём сообщение в чат с ботом.',
+    authCheck: 'Проверить статус', authChecking: 'Проверяем…', authOk: 'Вход выполнен', authCancelled: 'Вход отменён',
+    authOld: 'Обновите Telegram или напишите боту /phone', requests: 'Заявки на доступ', approve: 'Одобрить', decline: 'Отклонить',
+    closeAccess: 'Закрыть доступ', openAccess: 'Открыть доступ', noAccessBadge: 'без доступа', approved: 'Доступ открыт', declined: 'Доступ закрыт' },
+  uzc: { authTitle: 'Кириш', authText: 'Каталогни очиш учун телефон рақамингиз орқали киринг. Рақам базамизда бўлса, рухсат дарҳол очилади.',
+    authBtn: 'Телефон рақами орқали кириш', authNote: 'Рақам фақат кириш ва ташкилотингизга боғлаш учун керак.',
+    authPendingTitle: 'Ариза кўриб чиқилмоқда', authPendingText: 'Менежер аризани текшириб, рухсат беради. Бот чатига хабар юборамиз.',
+    authCheck: 'Ҳолатни текшириш', authChecking: 'Текширилмоқда…', authOk: 'Кириш амалга оширилди', authCancelled: 'Кириш бекор қилинди',
+    authOld: 'Telegram\'ни янгиланг ёки ботга /phone деб ёзинг', requests: 'Рухсат учун аризалар', approve: 'Тасдиқлаш', decline: 'Рад этиш',
+    closeAccess: 'Рухсатни ёпиш', openAccess: 'Рухсат бериш', noAccessBadge: 'рухсатсиз', approved: 'Рухсат берилди', declined: 'Рухсат ёпилди' },
+  uz: { authTitle: 'Kirish', authText: 'Katalogni ochish uchun telefon raqamingiz orqali kiring. Raqam bazamizda bo‘lsa, ruxsat darhol ochiladi.',
+    authBtn: 'Telefon raqami orqali kirish', authNote: 'Raqam faqat kirish va tashkilotingizga bog‘lash uchun kerak.',
+    authPendingTitle: 'Ariza ko‘rib chiqilmoqda', authPendingText: 'Menejer arizani tekshirib, ruxsat beradi. Bot chatiga xabar yuboramiz.',
+    authCheck: 'Holatni tekshirish', authChecking: 'Tekshirilmoqda…', authOk: 'Kirish amalga oshirildi', authCancelled: 'Kirish bekor qilindi',
+    authOld: 'Telegram\'ni yangilang yoki botga /phone deb yozing', requests: 'Ruxsat uchun arizalar', approve: 'Tasdiqlash', decline: 'Rad etish',
+    closeAccess: 'Ruxsatni yopish', openAccess: 'Ruxsat berish', noAccessBadge: 'ruxsatsiz', approved: 'Ruxsat berildi', declined: 'Ruxsat yopildi' },
+};
+for (const l in I18N_AUTH) Object.assign(I18N[l], I18N_AUTH[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -1043,12 +1073,17 @@ async function renderUsers(force) {
     const lock = r === 'admin' && !me.perms.top;
     return `<option value="${r}" ${u.role === r ? 'selected' : ''} ${lock ? 'disabled' : ''}>${t('r_' + r)}</option>`;
   };
-  box.innerHTML = list.map(u => {
+  const reqs = usersData.users.filter(u => u.pending);
+  const reqHtml = reqs.length ? `<div class="reqbox"><div class="pname">🔔 ${t('requests')} (${reqs.length})</div>${reqs.map(u => `
+      <div class="reqrow"><div><b>${esc(u.name || '—')}</b>${u.username ? ' @' + esc(u.username) : ''}<div class="pmeta">📱 ${esc(u.phone || '')} · ID ${esc(u.id)}</div></div>
+        <div class="reqbtns"><button class="ostbtn ost-accepted" data-appr="${u.id}">✅ ${t('approve')}</button><button class="ostbtn ost-cancelled" data-decl="${u.id}">❌ ${t('decline')}</button></div></div>`).join('')}</div>` : '';
+  box.innerHTML = reqHtml + list.filter(u => !u.pending).map(u => {
     const locked = u.role === 'admin' && !me.perms.top;
     const isMe = u.id === me.id;
     return `<div class="urow" data-uid="${u.id}">
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
-        <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}</div>
+        <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · 📱 ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
+        ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">🔒 ${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">✅ ${t('openAccess')}</button>`}</div>` : ''}
         ${u.role === 'client' ? `<div class="pmeta">${u.client ? `🔗 ${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
                                                        : `<button class="mini-link" data-ulink="${u.id}">🔗 ${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
       </div>
@@ -1056,6 +1091,14 @@ async function renderUsers(force) {
     </div>`;
   }).join('') || `<div class="note">${t('nothing')}</div>`;
 }
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-appr], [data-decl]'); if (!a) return;
+  const id = a.dataset.appr || a.dataset.decl, ok = !!a.dataset.appr;
+  a.disabled = true;
+  try { await api('/api/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ok }) });
+    toast((ok ? '✅ ' : '🔒 ') + t(ok ? 'approved' : 'declined')); haptic('success'); renderUsers(true);
+  } catch (err) { toast(err.message); a.disabled = false; }
+});
 document.addEventListener('change', async e => {
   const s = e.target.closest('[data-urole]'); if (!s) return;
   const id = s.dataset.urole, role = s.value;
@@ -1166,6 +1209,40 @@ document.addEventListener('click', async e => {
   }
 });
 
+// ---------- авторизация: вход по номеру телефона ----------
+function showAuth() {
+  document.body.classList.add('noauth');
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'p-catalog'));
+  $('status').textContent = '';
+  const pending = me.pending;
+  $('catalog').innerHTML = `<div class="authbox">
+      <img src="logo-pharm-v2.png" alt="" class="authlogo">
+      <div class="authtitle">${pending ? '⏳ ' + t('authPendingTitle') : '🔐 ' + t('authTitle')}</div>
+      <p>${pending ? t('authPendingText') : t('authText')}</p>
+      ${pending ? `<button class="btn" id="authCheck">🔄 ${t('authCheck')}</button>`
+                : `<button class="btn" id="authPhone">📱 ${t('authBtn')}</button>`}
+      <div class="note">${t('authNote')}</div>
+    </div>`;
+  if ($('authCheck')) $('authCheck').onclick = () => waitAuth(1);
+  if ($('authPhone')) $('authPhone').onclick = () => {
+    if (tg && tg.requestContact && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+      tg.requestContact(ok => { if (ok) waitAuth(14); else toast(t('authCancelled')); });
+    } else {
+      toast(t('authOld'));
+    }
+  };
+}
+async function waitAuth(tries) {
+  $('catalog').querySelector('.authbox p').textContent = t('authChecking');
+  for (let i = 0; i < tries; i++) {
+    await new Promise(r => setTimeout(r, i ? 3000 : 1500));
+    try { me = await api('/api/me'); } catch (e) {}
+    if (me.authorized) { document.body.classList.remove('noauth'); toast('✅ ' + t('authOk')); return start(true); }
+    if (me.pending) break;
+  }
+  showAuth();
+}
+
 // ---------- загрузка каталога ----------
 function updateStatus() {
   if (lastStatusTime) { $('status').textContent = ''; $('status').style.display = 'none'; }
@@ -1242,6 +1319,7 @@ async function start() {
   try { me = await api('/api/me'); }
   catch (e) { report('me', e.message); showError(t('loginFail'), e.message); return; }
   $('usersMenuBtn').style.display = me.perms.manage ? 'flex' : 'none';
+  if (!me.authorized) { showAuth(); return; }
   try { await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
 }
