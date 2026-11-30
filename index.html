@@ -1122,6 +1122,7 @@ async function openOrder(id) {
       <div class="pmeta">${fmtDT(o.created)}</div>
       ${me.perms.staff ? `<div class="pmeta">${t('fromUser')}: <b>${esc(o.user.name || '')}</b>${o.user.username ? ' @' + esc(o.user.username) : ''}${o.client ? ` · ${t('client')}: <b>${esc(o.client.name)}</b>` : ''}</div>` : ''}
       ${o.comment ? `<div class="pmeta">💬 ${esc(o.comment)}</div>` : ''}
+      ${me.perms.staff ? (o.c1 ? `<div class="pmeta">📄 1С: <b>№ ${esc(o.c1.number)}</b></div>` : o.c1Error ? `<div class="pmeta" style="color:var(--red)">⚠️ 1С: ${esc(o.c1Error)}</div>` : '') : ''}
     </div>
     <div class="card"><table class="act"><tr><th>${t('xCols')[1]}</th><th class="n">${t('xCols')[6]}</th><th class="n">${t('xCols')[8]}</th></tr>
       ${o.items.map(it => `<tr><td>${esc(it.name)}${it.series ? `<div class="sub">${t('ser')} ${esc(it.series)}</div>` : ''}</td><td class="n">${it.qty}</td><td class="n">${money(it.qty * it.price)}</td></tr>`).join('')}
