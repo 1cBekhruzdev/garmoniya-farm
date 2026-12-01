@@ -221,6 +221,50 @@
   .reqbox { background: #fff8e6; border: 1px solid #f3d27a; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
   .reqrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed #f3d27a; flex-wrap: wrap; }
   .reqbtns { display: flex; gap: 6px; }
+
+  /* ===== оформление 2.0: цвета нового логотипа ===== */
+  :root { --navy: #5b3d8f; --navy2: #6f4fb0; --green: #1f9e46; --accent: #5b3d8f; --bg2: #f4f2f9; --text: #241b3a;
+          --shadow: 0 1px 2px rgba(40,20,80,.05), 0 6px 18px rgba(40,20,80,.06); }
+  body { background: linear-gradient(180deg, #f7f5fc 0%, #f1eff7 100%); }
+  header { border-bottom: none; box-shadow: 0 2px 10px rgba(40,20,80,.06); }
+  header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #5b3d8f, #8a63c9 45%, #22b14c); }
+  .hbtn { background: #f1ecfa; color: var(--navy); }
+  .search input { border-radius: 16px; border: 1.5px solid #e6e0f2; box-shadow: 0 2px 8px rgba(40,20,80,.04); }
+  .search input:focus { border-color: #8a63c9; box-shadow: 0 0 0 4px rgba(138,99,201,.15); }
+  .chip { border: 1.5px solid #e6e0f2; padding: 7px 14px; transition: .15s; }
+  .chip.on { background: linear-gradient(135deg, #6f4fb0, #5b3d8f); border-color: transparent; box-shadow: 0 4px 12px rgba(91,61,143,.25); }
+  .prod, .citem, .card, .ocard, .urow, .pcard { border-radius: 18px; border: 1px solid rgba(91,61,143,.06); }
+  .prod { transition: box-shadow .15s, transform .15s; }
+  .prod:hover { box-shadow: 0 2px 4px rgba(40,20,80,.06), 0 10px 26px rgba(40,20,80,.09); }
+  .prow { padding: 12px 14px; gap: 12px; }
+  .pname { font-weight: 700; color: var(--text); letter-spacing: -.1px; }
+  .pmeta .maker { color: #6f4fb0; }
+  .thumb { width: 76px; height: 68px; border-radius: 14px; border: 1px solid #eee9f6; }
+  .price { background: rgba(31,158,70,.09); color: #178a3c; border-radius: 10px; padding: 3px 9px; font-size: 15px; }
+  .price small { color: #3e8a57; }
+  .add { background: linear-gradient(135deg, #6f4fb0, #5b3d8f); border-radius: 12px; box-shadow: 0 4px 10px rgba(91,61,143,.25); transition: transform .1s; }
+  .add:active { transform: scale(.96); }
+  .add.ghost { background: #f1ecfa; color: #5b3d8f; box-shadow: none; }
+  .stepper { background: #f1ecfa; border-radius: 12px; }
+  .stepper button { color: #5b3d8f; }
+  .ser { background: #f1ecfa; color: #5b3d8f; }
+  .batches { background: #faf9fd; }
+  .badge-promo { background: linear-gradient(135deg, #ff5a4e, #e0453a); box-shadow: 0 2px 6px rgba(224,69,58,.3); }
+  .badge-load { display: inline-block; background: linear-gradient(135deg, #ffb020, #f08c00); color: #fff; font-size: 10px; font-weight: 800;
+                border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; letter-spacing: .3px; }
+  .badge-load.bonus { background: linear-gradient(135deg, #2fbf71, #1f9e46); }
+  .loadnote { margin-top: 5px; display: inline-block; font-size: 12px; font-weight: 600; color: #9a5b00; background: #fff4e0;
+              border: 1px solid #ffd99a; border-radius: 8px; padding: 3px 8px; }
+  .loadnote.bonus { color: #17773a; background: #e7f7ec; border-color: #aee3c0; }
+  .btn { background: linear-gradient(135deg, #25b04f, #1f9e46); box-shadow: 0 6px 16px rgba(31,158,70,.25); border-radius: 16px; }
+  .btn.sec { background: #f1ecfa; color: #5b3d8f; box-shadow: none; }
+  .total strong { color: #178a3c; }
+  nav.bottom { background: rgba(255,255,255,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid #ece7f5; }
+  nav.bottom button { color: #9a93ad; }
+  nav.bottom button.active { color: #5b3d8f; }
+  nav.bottom button.active svg { background: #f1ecfa; border-radius: 12px; padding: 3px 10px; width: 44px; height: 30px; }
+  .menu, .langmenu { border-radius: 16px; border: 1px solid #ece7f5; }
+  h2.title { color: var(--text); letter-spacing: -.3px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -487,6 +531,12 @@ const I18N_AUTH = {
     closeAccess: 'Ruxsatni yopish', openAccess: 'Ruxsat berish', noAccessBadge: 'ruxsatsiz', approved: 'Ruxsat berildi', declined: 'Ruxsat yopildi' },
 };
 for (const l in I18N_AUTH) Object.assign(I18N[l], I18N_AUTH[l]);
+const I18N_LOAD = {
+  ru: { loadBadge: 'НАГРУЗКА', bonusBadge: 'БОНУС', loadSum: v => `нагрузка на сумму ${v}`, loadPct: v => `нагрузка ${v}%`, freeN: (a, b) => `${a}+${b} бесплатно` },
+  uzc: { loadBadge: 'ЮКЛАМА', bonusBadge: 'БОНУС', loadSum: v => `${v} суммага юклама`, loadPct: v => `юклама ${v}%`, freeN: (a, b) => `${a}+${b} бепул` },
+  uz: { loadBadge: 'YUKLAMA', bonusBadge: 'BONUS', loadSum: v => `${v} summaga yuklama`, loadPct: v => `yuklama ${v}%`, freeN: (a, b) => `${a}+${b} bepul` },
+};
+for (const l in I18N_LOAD) Object.assign(I18N[l], I18N_LOAD[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -552,7 +602,7 @@ $('langMenu').addEventListener('click', e => { const b = e.target.closest('[data
 // ---------- Telegram: полный экран ----------
 if (tg) {
   tg.ready(); tg.expand();
-  try { tg.setHeaderColor('#ffffff'); tg.setBackgroundColor('#f2f3f8'); tg.setBottomBarColor && tg.setBottomBarColor('#ffffff'); } catch (e) {}
+  try { tg.setHeaderColor('#ffffff'); tg.setBackgroundColor('#f4f2f9'); tg.setBottomBarColor && tg.setBottomBarColor('#ffffff'); } catch (e) {}
   try { tg.disableVerticalSwipes(); } catch (e) {}
   if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
     const fs = $('fsBtn');
@@ -672,8 +722,9 @@ function prodHtml(p) {
     <div class="prow" data-act="toggle" data-p="${p.id}">
       ${photo}
       <div class="pinfo">
-        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${esc(p.name)}</div>
+        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${p.load ? `<span class="badge-load">⚖️ ${t('loadBadge')}</span>` : ''}${p.bonus ? `<span class="badge-load bonus">🎁 ${t('bonusBadge')}</span>` : ''}${esc(p.name)}</div>
         <div class="pmeta"><span class="maker">${esc(p.maker || '—')}</span> · ${cnt}</div>
+        ${single && !open ? loadText(p.batches[0].load) : ''}
       </div>
       <div class="pright"><div class="price">${price}</div>${action}</div>
       ${ICON_CHEV}
@@ -681,7 +732,7 @@ function prodHtml(p) {
   if (open) {
     html += '<div class="batches">' + p.batches.map(b => `
       <div class="batch">
-        <div class="binfo"><span class="ser">${t('ser')} ${esc(b.series || '—')}</span> ${expHtml(b.exp)}${me.perms.staff ? ` <span class="exp">· ${t('code')} ${esc(b.code)}</span>` : ''}${qtyHtml(b)}</div>
+        <div class="binfo"><span class="ser">${t('ser')} ${esc(b.series || '—')}</span> ${expHtml(b.exp)}${me.perms.staff ? ` <span class="exp">· ${t('code')} ${esc(b.code)}</span>` : ''}${qtyHtml(b)}${loadText(b.load)}</div>
         <div class="pright"><div class="price">${money(b.price)}</div>${control(b.k)}</div>
       </div>`).join('') + '</div>';
     if (me.perms.photos) {
@@ -710,6 +761,16 @@ async function toggleCatPhoto(pid, show) {
   } catch (e) { toast(e.message); }
 }
 const catPhotosReady = fetch('photos/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => { catPhotos = new Set(l); }).catch(() => {});
+
+// примечание о нагрузке: текст из 1С, иначе собираем по виду нагрузки
+function loadText(v) {
+  if (!v) return '';
+  const [kind, q1, q2, sum, note, item] = v;
+  const free = kind === 'Бесплатно';
+  const txt = note || (free ? t('freeN', q1, q2) + (item ? ' · ' + item : '')
+    : kind === 'Количество' ? t('loadPct', Math.round(q1 * 100)) + (item ? ' · ' + item : '') : t('loadSum', money(sum)));
+  return `<div class="loadnote ${free ? 'bonus' : ''}">${free ? '🎁' : '⚖️'} ${esc(txt)}</div>`;
+}
 
 function filtered() {
   const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
@@ -792,7 +853,7 @@ function renderCart() {
       <button class="trash" data-act="del" data-k="${r.k}" title="${t('del')}">${ICON_TRASH}</button>
       <div class="cinfo"><div class="pname">${esc(r.name)}</div>
         <div class="pmeta"><span class="maker">${esc(r.maker || '')}</span> · <span class="ser">${t('ser')} ${esc(r.series || '—')}</span> ${expHtml(r.exp)}</div>
-        <div class="pmeta">${money(r.price)} ${t('perPc')}</div>${avail}</div>
+        <div class="pmeta">${money(r.price)} ${t('perPc')}</div>${r.b ? loadText(r.b.load) : ''}${avail}</div>
       <div class="cright">${control(r.k)}<div class="lsum">${money(sum)}</div></div>
     </div>`;
   }).join('');
@@ -1258,6 +1319,7 @@ async function loadCatalog() {
   if (data.goods) { dict = { goods: data.goods, vids: data.vids }; try { localStorage.setItem('dict2', JSON.stringify(dict)); localStorage.setItem('gv2', data.gv); } catch (e) {} }
   photos = data.photos || {};
   hiddenPhotos = new Set(data.hiddenPhotos || []);
+  const loads = data.loads || {};
   const map = new Map();
   batchById = new Map();
   for (const k in data.stock) {
@@ -1270,6 +1332,7 @@ async function loadCatalog() {
     if (g[8]) p.promo1c = true;
     const st = data.stock[k];
     const b = { k, code, name, price: Math.round(base * (1 + (vat || 0) / 100) * 100) / 100, exp, series, qty: Array.isArray(st) ? st : null, p };
+    if (loads[k]) { b.load = loads[k]; if (loads[k][0] === 'Бесплатно') p.bonus = true; else p.load = true; }
     p.batches.push(b); batchById.set(k, b);
   }
   products = [...map.values()];
