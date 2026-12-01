@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Garmoniya Farm</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -265,6 +266,60 @@
   nav.bottom button.active svg { background: #f1ecfa; border-radius: 12px; padding: 3px 10px; width: 44px; height: 30px; }
   .menu, .langmenu { border-radius: 16px; border: 1px solid #ece7f5; }
   h2.title { color: var(--text); letter-spacing: -.3px; }
+
+  /* ===== оформление 3.0: строгое, без эмодзи ===== */
+  body, button, input, textarea, select { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { background: #f5f4f9; -webkit-font-smoothing: antialiased; }
+  main { padding-top: 14px; }
+  .toolbar { background: #f5f4f9; padding: 6px 0 12px; }
+  .search input { height: 48px; border: 1px solid #e4e0ee; box-shadow: none; font-size: 15px; }
+  .chips { gap: 8px; margin-top: 10px; }
+  .chip { border: 1px solid #e4e0ee; background: #fff; color: #4a4360; font-weight: 600; padding: 8px 16px; box-shadow: none; }
+  .chip.on { background: #2b1f4a; border-color: #2b1f4a; color: #fff; box-shadow: none; }
+  .list { gap: 10px; }
+  .prod, .citem, .card, .ocard, .urow, .pcard { border: 1px solid #ebe8f2; box-shadow: 0 1px 2px rgba(30,20,60,.04); border-radius: 16px; }
+  .prod:hover { box-shadow: 0 4px 16px rgba(30,20,60,.07); }
+  .prow { padding: 14px 16px; gap: 14px; }
+  .pname { font-size: 15px; font-weight: 600; color: #1d1530; line-height: 1.35; }
+  .pmeta { font-size: 12.5px; color: #827b96; margin-top: 4px; }
+  .pmeta .maker { color: #5b3d8f; font-weight: 600; }
+  .thumb { width: 72px; height: 64px; border-radius: 12px; border: 1px solid #efedf4; background: #fff; }
+  .thumb.ph { opacity: 1; border-style: solid; background: #f7f6fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c3bcd6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='9' width='18' height='6' rx='3' transform='rotate(-35 12 12)'/%3E%3Cpath d='M9.3 7.2l5.4 9.6' /%3E%3C/svg%3E") center/30px no-repeat; }
+  .phbig { width: 100%; height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c3bcd6' stroke-width='1.4' stroke-linecap='round'%3E%3Crect x='3' y='9' width='18' height='6' rx='3' transform='rotate(-35 12 12)'/%3E%3C/svg%3E") center/64px no-repeat; }
+  .price { background: none; padding: 0; color: #1d1530; font-size: 16px; font-weight: 700; }
+  .price small { color: #827b96; font-weight: 500; }
+  .add { background: #2b1f4a; box-shadow: none; border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+  .add:hover { background: #3b2c63; }
+  .add.ghost { background: #f1eff7; color: #2b1f4a; }
+  .stepper { background: #f1eff7; border-radius: 10px; }
+  .stepper button { color: #2b1f4a; }
+  .ser { background: #f1eff7; color: #4a4360; font-weight: 600; }
+  .batches { background: #fafafc; border-top: 1px solid #efedf4; }
+  .batch { padding: 12px 16px; }
+  .badge-promo { background: #e8463c; box-shadow: none; border-radius: 5px; font-weight: 700; letter-spacing: .4px; }
+  .loadnote { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: #7a4b00; background: #fff7e8;
+              border: none; border-left: 3px solid #f0a020; border-radius: 0 6px 6px 0; padding: 4px 8px; }
+  .loadnote.bonus { color: #1e6b3a; background: #ecf8f0; border-left-color: #2bab5a; }
+  .loadnote b { font-weight: 700; }
+  .btn { background: #1f9e46; box-shadow: none; border-radius: 12px; font-weight: 700; }
+  .btn:hover { background: #1b8c3e; }
+  .btn.sec { background: #f1eff7; color: #2b1f4a; }
+  .trash { background: #fdeceb; color: #e0453a; }
+  .total strong { color: #1d1530; }
+  .empty .big:empty { display: none; }
+  .empty { padding: 40px 16px; }
+  .ost { border-radius: 6px; padding: 3px 9px 3px 8px; }
+  .ost::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+  .alert { border-left: 4px solid #e0453a; border-radius: 0 10px 10px 0; background: #fdeeed; border-top: none; border-right: none; border-bottom: none; }
+  nav.bottom { background: #fff; backdrop-filter: none; border-top: 1px solid #ebe8f2; }
+  nav.bottom button { color: #9e98b0; font-weight: 600; }
+  nav.bottom button.active { color: #2b1f4a; }
+  nav.bottom button.active svg { background: none; padding: 0; width: 24px; height: 24px; }
+  nav.bottom button.active::after { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #5b3d8f; }
+  .hbtn { background: #f5f4f9; color: #2b1f4a; }
+  h2.title { font-size: 22px; font-weight: 700; margin: 8px 2px 14px; }
+  .authtitle { color: #1d1530; }
+  .reqbox { background: #fffaf0; border-color: #f2dca8; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -352,10 +407,10 @@
 const I18N = {
   ru: {
     sum: 'сум', preorder: 'Предзаказ — скачать Excel', searchPh: 'Название или производитель',
-    chipAll: 'Все', chipPromo: '🔥 Акции', chipCart: 'В корзине', cart: 'Корзина', navCatalog: 'Подбор', navReports: 'Отчёты',
+    chipAll: 'Все', chipPromo: 'Акции', chipCart: 'В корзине', cart: 'Корзина', navCatalog: 'Подбор', navReports: 'Отчёты',
     actTitle: 'Акт сверки', loading: 'Загрузка каталога…',
     status: (p, b, t) => `${p} товаров · ${b} партий · цены 100% с НДС · обновлено ${t}`,
-    toCart: 'В корзину', choose: 'Выбрать', inCartN: n => `✓ ${n} в корзине`, batches: n => `${n} парт.`, ser: 'сер.',
+    toCart: 'В корзину', choose: 'Выбрать', inCartN: n => `${n} в корзине`, batches: n => `${n} парт.`, ser: 'сер.',
     until: d => `до ${d}`, code: 'код', inStock: 'В наличии', from: 'от', promo: 'АКЦИЯ',
     more: n => `Показать ещё (${n})`, notFound: 'Ничего не найдено',
     org0: 'Основной', org1: 'Дистр',
@@ -371,7 +426,7 @@ const I18N = {
     client: 'Контрагент', clientPh: 'Название или код контрагента', dFrom: 'С', dTo: 'По', make: 'Сформировать', making: 'Формирую…',
     pickClient: 'Выберите контрагента', listLoading: 'Загружаю список…', nothing: 'Не найдено',
     notLinked: 'Ваш аккаунт ещё не привязан к контрагенту.<br>Поделитесь номером телефона — мы найдём вас в базе.',
-    sharePhone: '📱 Поделиться номером', phoneNote: 'Или напишите боту команду /phone. Если номер не найдётся — менеджер привяжет вас вручную.',
+    sharePhone: 'Поделиться номером', phoneNote: 'Или напишите боту команду /phone. Если номер не найдётся — менеджер привяжет вас вручную.',
     checking: 'Проверяем номер…', writePhone: 'Напишите боту /phone', linked: 'Аккаунт привязан', phoneNotFound: 'Номер не найден — обратитесь к менеджеру',
     period: 'Период', saldoOn: d => `Сальдо на ${d}`, debtOf: v => `долг клиента ${v}`, overpay: v => `переплата ${v}`,
     date: 'Дата', doc: 'Документ', payBy: 'Оплатить до', debit: 'Дебет', credit: 'Кредит', sale: 'Реализация', ret: 'Возврат', itogo: 'итого',
@@ -385,10 +440,10 @@ const I18N = {
   },
   uzc: {
     sum: 'сўм', preorder: 'Олдиндан буюртма — Excel юклаб олиш', searchPh: 'Номи ёки ишлаб чиқарувчи',
-    chipAll: 'Ҳаммаси', chipPromo: '🔥 Акциялар', chipCart: 'Саватда', cart: 'Сават', navCatalog: 'Каталог', navReports: 'Ҳисоботлар',
+    chipAll: 'Ҳаммаси', chipPromo: 'Акциялар', chipCart: 'Саватда', cart: 'Сават', navCatalog: 'Каталог', navReports: 'Ҳисоботлар',
     actTitle: 'Солиштириш далолатномаси', loading: 'Каталог юкланмоқда…',
     status: (p, b, t) => `${p} та маҳсулот · ${b} та партия · нархлар 100% ҚҚС билан · янгиланди ${t}`,
-    toCart: 'Саватга', choose: 'Танлаш', inCartN: n => `✓ саватда ${n} та`, batches: n => `${n} та партия`, ser: 'сер.',
+    toCart: 'Саватга', choose: 'Танлаш', inCartN: n => `саватда ${n} та`, batches: n => `${n} та партия`, ser: 'сер.',
     until: d => `${d} гача`, code: 'код', inStock: 'Мавжуд', from: 'дан', promo: 'АКЦИЯ',
     more: n => `Яна кўрсатиш (${n})`, notFound: 'Ҳеч нарса топилмади',
     org0: 'Асосий', org1: 'Дистр',
@@ -404,7 +459,7 @@ const I18N = {
     client: 'Контрагент', clientPh: 'Контрагент номи ёки коди', dFrom: 'Давр боши', dTo: 'Давр охири', make: 'Шакллантириш', making: 'Шакллантирилмоқда…',
     pickClient: 'Контрагентни танланг', listLoading: 'Рўйхат юкланмоқда…', nothing: 'Топилмади',
     notLinked: 'Аккаунтингиз ҳали контрагентга боғланмаган.<br>Телефон рақамингизни улашинг — сизни базадан топамиз.',
-    sharePhone: '📱 Рақамни улашиш', phoneNote: 'Ёки ботга /phone буйруғини ёзинг. Рақам топилмаса — менежер сизни қўлда боғлайди.',
+    sharePhone: 'Рақамни улашиш', phoneNote: 'Ёки ботга /phone буйруғини ёзинг. Рақам топилмаса — менежер сизни қўлда боғлайди.',
     checking: 'Рақам текширилмоқда…', writePhone: 'Ботга /phone деб ёзинг', linked: 'Аккаунт боғланди', phoneNotFound: 'Рақам топилмади — менежерга мурожаат қилинг',
     period: 'Давр', saldoOn: d => `${d} ҳолатига сальдо`, debtOf: v => `мижоз қарзи ${v}`, overpay: v => `ортиқча тўлов ${v}`,
     date: 'Сана', doc: 'Ҳужжат', payBy: 'Тўлов муддати', debit: 'Дебет', credit: 'Кредит', sale: 'Сотув', ret: 'Қайтариш', itogo: 'жами',
@@ -418,10 +473,10 @@ const I18N = {
   },
   uz: {
     sum: 'so‘m', preorder: 'Oldindan buyurtma — Excel yuklab olish', searchPh: 'Nomi yoki ishlab chiqaruvchi',
-    chipAll: 'Hammasi', chipPromo: '🔥 Aksiyalar', chipCart: 'Savatda', cart: 'Savat', navCatalog: 'Katalog', navReports: 'Hisobotlar',
+    chipAll: 'Hammasi', chipPromo: 'Aksiyalar', chipCart: 'Savatda', cart: 'Savat', navCatalog: 'Katalog', navReports: 'Hisobotlar',
     actTitle: 'Solishtirish dalolatnomasi', loading: 'Katalog yuklanmoqda…',
     status: (p, b, t) => `${p} ta mahsulot · ${b} ta partiya · narxlar 100% QQS bilan · yangilandi ${t}`,
-    toCart: 'Savatga', choose: 'Tanlash', inCartN: n => `✓ savatda ${n} ta`, batches: n => `${n} ta partiya`, ser: 'ser.',
+    toCart: 'Savatga', choose: 'Tanlash', inCartN: n => `savatda ${n} ta`, batches: n => `${n} ta partiya`, ser: 'ser.',
     until: d => `${d} gacha`, code: 'kod', inStock: 'Mavjud', from: 'dan', promo: 'AKSIYA',
     more: n => `Yana ko‘rsatish (${n})`, notFound: 'Hech narsa topilmadi',
     org0: 'Asosiy', org1: 'Distr',
@@ -437,7 +492,7 @@ const I18N = {
     client: 'Kontragent', clientPh: 'Kontragent nomi yoki kodi', dFrom: 'Davr boshi', dTo: 'Davr oxiri', make: 'Shakllantirish', making: 'Shakllantirilmoqda…',
     pickClient: 'Kontragentni tanlang', listLoading: 'Ro‘yxat yuklanmoqda…', nothing: 'Topilmadi',
     notLinked: 'Akkauntingiz hali kontragentga bog‘lanmagan.<br>Telefon raqamingizni ulashing — sizni bazadan topamiz.',
-    sharePhone: '📱 Raqamni ulashish', phoneNote: 'Yoki botga /phone buyrug‘ini yozing. Raqam topilmasa — menejer sizni qo‘lda bog‘laydi.',
+    sharePhone: 'Raqamni ulashish', phoneNote: 'Yoki botga /phone buyrug‘ini yozing. Raqam topilmasa — menejer sizni qo‘lda bog‘laydi.',
     checking: 'Raqam tekshirilmoqda…', writePhone: 'Botga /phone deb yozing', linked: 'Akkaunt bog‘landi', phoneNotFound: 'Raqam topilmadi — menejerga murojaat qiling',
     period: 'Davr', saldoOn: d => `${d} holatiga saldo`, debtOf: v => `mijoz qarzi ${v}`, overpay: v => `ortiqcha to‘lov ${v}`,
     date: 'Sana', doc: 'Hujjat', payBy: 'To‘lov muddati', debit: 'Debet', credit: 'Kredit', sale: 'Sotuv', ret: 'Qaytarish', itogo: 'jami',
@@ -537,6 +592,9 @@ const I18N_LOAD = {
   uz: { loadBadge: 'YUKLAMA', bonusBadge: 'BONUS', loadSum: v => `${v} summaga yuklama`, loadPct: v => `yuklama ${v}%`, freeN: (a, b) => `${a}+${b} bepul` },
 };
 for (const l in I18N_LOAD) Object.assign(I18N[l], I18N_LOAD[l]);
+Object.assign(I18N.ru, { loadLabel: 'Нагрузка', bonusLabel: 'Бонус' });
+Object.assign(I18N.uzc, { loadLabel: 'Юклама', bonusLabel: 'Бонус' });
+Object.assign(I18N.uz, { loadLabel: 'Yuklama', bonusLabel: 'Bonus' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -716,13 +774,13 @@ function prodHtml(p) {
   const action = single ? control(p.batches[0].k) : `<button class="add ${inCartCnt ? '' : 'ghost'}" data-act="toggle" data-p="${p.id}">${inCartCnt ? t('inCartN', inCartCnt) : t('choose')}</button>`;
   const src = photoSrc(p);
   // фото — слева от названия; если фото нет, ставим заглушку, чтобы строки были ровными
-  const photo = src ? `<img class="thumb" loading="lazy" src="${src}" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;thumb ph&quot;>💊</div>'">`
-                    : '<div class="thumb ph">💊</div>';
+  const photo = src ? `<img class="thumb" loading="lazy" src="${src}" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;thumb ph&quot;></div>'">`
+                    : '<div class="thumb ph"></div>';
   let html = `<div class="prod ${open ? 'open' : ''}" data-prod="${p.id}">
     <div class="prow" data-act="toggle" data-p="${p.id}">
       ${photo}
       <div class="pinfo">
-        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${p.load ? `<span class="badge-load">⚖️ ${t('loadBadge')}</span>` : ''}${p.bonus ? `<span class="badge-load bonus">🎁 ${t('bonusBadge')}</span>` : ''}${esc(p.name)}</div>
+        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${esc(p.name)}</div>
         <div class="pmeta"><span class="maker">${esc(p.maker || '—')}</span> · ${cnt}</div>
         ${single && !open ? loadText(p.batches[0].load) : ''}
       </div>
@@ -736,7 +794,7 @@ function prodHtml(p) {
         <div class="pright"><div class="price">${money(b.price)}</div>${control(b.k)}</div>
       </div>`).join('') + '</div>';
     if (me.perms.photos) {
-      html += `<div class="photo-tools"><button class="ptool" data-act="photo" data-p="${p.id}">📷 ${p.photo ? t('replPromo') : t('addPromo')}</button>
+      html += `<div class="photo-tools"><button class="ptool" data-act="photo" data-p="${p.id}">${p.photo ? t('replPromo') : t('addPromo')}</button>
         ${p.photo ? `<button class="ptool del" data-act="delphoto" data-p="${p.id}">${t('delPromo')}</button>` : ''}
         ${!p.photo && hasCatPhoto(p) ? `<button class="ptool del" data-act="hidecat" data-p="${p.id}">${t('hideCat')}</button>` : ''}
         ${!p.photo && catPhotos.has(p.id) && hiddenPhotos.has(p.id) ? `<button class="ptool" data-act="showcat" data-p="${p.id}">${t('showCat')}</button>` : ''}</div>`;
@@ -769,7 +827,7 @@ function loadText(v) {
   const free = kind === 'Бесплатно';
   const txt = note || (free ? t('freeN', q1, q2) + (item ? ' · ' + item : '')
     : kind === 'Количество' ? t('loadPct', Math.round(q1 * 100)) + (item ? ' · ' + item : '') : t('loadSum', money(sum)));
-  return `<div class="loadnote ${free ? 'bonus' : ''}">${free ? '🎁' : '⚖️'} ${esc(txt)}</div>`;
+  return `<div class="loadnote ${free ? 'bonus' : ''}"><b>${t(free ? 'bonusLabel' : 'loadLabel')}:</b> ${esc(txt)}</div>`;
 }
 
 function filtered() {
@@ -783,7 +841,7 @@ function filtered() {
 function renderCatalog() {
   if (!products.length) return;
   const list = filtered();
-  $('catalog').innerHTML = list.length ? list.slice(0, shown).map(prodHtml).join('') : `<div class="empty"><div class="big">🔍</div>${t('notFound')}</div>`;
+  $('catalog').innerHTML = list.length ? list.slice(0, shown).map(prodHtml).join('') : `<div class="empty"><div class="big"></div>${t('notFound')}</div>`;
   $('more').style.display = list.length > shown ? 'block' : 'none';
   $('more').textContent = t('more', list.length - shown);
 }
@@ -842,7 +900,7 @@ function cartRows() { return Object.entries(cart).map(([k, c]) => ({ k, ...c, b:
 function renderCart() {
   const rows = cartRows();
   if (!rows.length) {
-    $('cart').innerHTML = `<div class="empty"><div class="big">🛒</div>${t('cartEmpty')}</div>`;
+    $('cart').innerHTML = `<div class="empty"><div class="big"></div>${t('cartEmpty')}</div>`;
     $('cartFooter').innerHTML = ''; return;
   }
   let total = 0;
@@ -965,12 +1023,12 @@ function renderActForm() {
   if (me.perms.staff) {
     who = `<div class="field">${t('client')}<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="cq" type="search" placeholder="${esc(t('clientPh'))}" autocomplete="off"></div></div>
-      <div class="picklist" id="clist"></div><div class="chosen" id="chosen">${actClient ? '✓ ' + esc(actClient.name) : ''}</div>`;
+      <div class="picklist" id="clist"></div><div class="chosen" id="chosen">${actClient ? '' + esc(actClient.name) : ''}</div>`;
   } else if (me.client) {
     actClient = { key: me.client.key, name: me.client.name };
     who = `<div class="field">${t('client')}<div class="chosen" style="margin-top:2px">${esc(me.client.name)}</div></div>`;
   } else {
-    f.innerHTML = `<div class="empty" style="padding:20px 6px"><div class="big">🔗</div>${t('notLinked')}</div>
+    f.innerHTML = `<div class="empty" style="padding:20px 6px"><div class="big"></div>${t('notLinked')}</div>
       <button class="btn" id="phoneBtn">${t('sharePhone')}</button><div class="note">${t('phoneNote')}</div>`;
     $('phoneBtn').onclick = () => {
       if (tg && tg.requestContact) tg.requestContact(ok => { if (ok) { toast(t('checking')); setTimeout(refreshMe, 2500); } });
@@ -1007,7 +1065,7 @@ function renderActForm() {
     $('clist').addEventListener('click', e => { const b = e.target.closest('.pick'); if (!b) return;
       actClient = { key: b.dataset.k, name: b.dataset.n }; actDogs = [];
       $('adog').innerHTML = `<option value="all">${t('allDogs')}</option>`;
-      $('chosen').textContent = '✓ ' + actClient.name; $('clist').innerHTML = ''; });
+      $('chosen').textContent = '' + actClient.name; $('clist').innerHTML = ''; });
   }
 }
 function searchClients() {
@@ -1058,7 +1116,7 @@ function renderAct(d) {
       ${me.perms.staff ? `<div class="pmeta">${t('accounts')}: <b>${esc(accTxt)}</b>${d.dog !== 'all' ? ` · ${t('contract')}: <b>${esc((d.dogs.find(x => x[0] === d.dog) || ['', ''])[1])}</b>` : ''}</div>` : ''}
     </div>
     <div class="card">
-      ${d.overdue > 0 ? `<div class="alert"><span>⚠️ ${t('overdue')}</span><span>${money(d.overdue)}</span></div>` : ''}
+      ${d.overdue > 0 ? `<div class="alert"><span>${t('overdue')}</span><span>${money(d.overdue)}</span></div>` : ''}
       <div class="tablewrap"><table class="act">
         <tr><th>${t('date')}</th><th>${t('doc')}</th><th class="n">${t('debit')}</th><th class="n">${t('credit')}</th><th class="n">${t('lateCol')}</th></tr>
         <tr class="sum"><td colspan="2">${t('saldoOn', dmy(d.from))}</td><td class="n">${d.opening > 0 ? money(d.opening) : ''}</td><td class="n">${d.opening < 0 ? money(-d.opening) : ''}</td><td></td></tr>
@@ -1101,11 +1159,11 @@ function renderAct(d) {
 const isPromo = p => !!(p.photo || p.promo1c);
 function renderPromo() {
   const list = products.filter(isPromo);
-  if (!list.length) { $('promoList').innerHTML = `<div class="empty"><div class="big">🔥</div>${t('noPromo')}</div>`; return; }
+  if (!list.length) { $('promoList').innerHTML = `<div class="empty"><div class="big"></div>${t('noPromo')}</div>`; return; }
   $('promoList').innerHTML = list.map(p => {
     const src = photoSrc(p);
     return `<div class="pcard" data-prod="${p.id}">
-      <div class="pimg">${src ? `<img src="${src}" loading="lazy" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;phbig&quot;>💊</div>'">` : '<div class="phbig">💊</div>'}
+      <div class="pimg">${src ? `<img src="${src}" loading="lazy" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;phbig&quot;></div>'">` : '<div class="phbig"></div>'}
         <span class="badge-promo big">${t('promo')}</span></div>
       <div class="pbody">
         <div class="pname">${esc(p.name)}</div>
@@ -1134,18 +1192,18 @@ async function renderUsers(force) {
     return `<option value="${r}" ${u.role === r ? 'selected' : ''} ${lock ? 'disabled' : ''}>${t('r_' + r)}</option>`;
   };
   const reqs = usersData.users.filter(u => u.pending);
-  const reqHtml = reqs.length ? `<div class="reqbox"><div class="pname">🔔 ${t('requests')} (${reqs.length})</div>${reqs.map(u => `
-      <div class="reqrow"><div><b>${esc(u.name || '—')}</b>${u.username ? ' @' + esc(u.username) : ''}<div class="pmeta">📱 ${esc(u.phone || '')} · ID ${esc(u.id)}</div></div>
-        <div class="reqbtns"><button class="ostbtn ost-accepted" data-appr="${u.id}">✅ ${t('approve')}</button><button class="ostbtn ost-cancelled" data-decl="${u.id}">❌ ${t('decline')}</button></div></div>`).join('')}</div>` : '';
+  const reqHtml = reqs.length ? `<div class="reqbox"><div class="pname">${t('requests')} (${reqs.length})</div>${reqs.map(u => `
+      <div class="reqrow"><div><b>${esc(u.name || '—')}</b>${u.username ? ' @' + esc(u.username) : ''}<div class="pmeta">${esc(u.phone || '')} · ID ${esc(u.id)}</div></div>
+        <div class="reqbtns"><button class="ostbtn ost-accepted" data-appr="${u.id}">${t('approve')}</button><button class="ostbtn ost-cancelled" data-decl="${u.id}">${t('decline')}</button></div></div>`).join('')}</div>` : '';
   box.innerHTML = reqHtml + list.filter(u => !u.pending).map(u => {
     const locked = u.role === 'admin' && !me.perms.top;
     const isMe = u.id === me.id;
     return `<div class="urow" data-uid="${u.id}">
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
-        <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · 📱 ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
-        ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">🔒 ${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">✅ ${t('openAccess')}</button>`}</div>` : ''}
-        ${u.role === 'client' ? `<div class="pmeta">${u.client ? `🔗 ${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
-                                                       : `<button class="mini-link" data-ulink="${u.id}">🔗 ${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
+        <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
+        ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
+        ${u.role === 'client' ? `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
+                                                       : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
       </div>
       <select class="urole role-${u.role}" data-urole="${u.id}" ${locked ? 'disabled' : ''}>${usersData.order.map(r => opt(u, r)).join('')}</select>
     </div>`;
@@ -1156,7 +1214,7 @@ document.addEventListener('click', async e => {
   const id = a.dataset.appr || a.dataset.decl, ok = !!a.dataset.appr;
   a.disabled = true;
   try { await api('/api/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ok }) });
-    toast((ok ? '✅ ' : '🔒 ') + t(ok ? 'approved' : 'declined')); haptic('success'); renderUsers(true);
+    toast((ok ? '' : '') + t(ok ? 'approved' : 'declined')); haptic('success'); renderUsers(true);
   } catch (err) { toast(err.message); a.disabled = false; }
 });
 document.addEventListener('change', async e => {
@@ -1199,7 +1257,7 @@ document.addEventListener('click', async e => {
 
 // ---------- заказы ----------
 const OST = ['new', 'accepted', 'picking', 'shipped', 'delivered', 'cancelled'];
-const OST_ICON = { new: '🆕', accepted: '✅', picking: '📦', shipped: '🚚', delivered: '🏁', cancelled: '❌' };
+const OST_ICON = { new: '🆕', accepted: '', picking: '', shipped: '', delivered: '', cancelled: '' };
 let ordersFilter = '', ordersCache = null;
 const fmtDT = ms => { const d = new Date(ms); return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
 const stBadge = s => `<span class="ost ost-${s}">${OST_ICON[s] || ''} ${t('st_' + s)}</span>`;
@@ -1219,7 +1277,7 @@ async function renderOrders(force) {
       <div class="pmeta">${fmtDT(o.d)} · ${t('positions', o.k)}</div>
       ${me.perms.staff ? `<div class="pmeta">${esc(o.c || o.n || '')}${o.c && o.n ? ' · ' + esc(o.n) : ''}</div>` : ''}
       <div class="ototal">${money(o.t)}</div>
-    </div>`).join('') + '</div>' : `<div class="empty"><div class="big">📦</div>${t('noOrders')}</div>`);
+    </div>`).join('') + '</div>' : `<div class="empty"><div class="big"></div>${t('noOrders')}</div>`);
 }
 async function openOrder(id) {
   const box = $('ordersBox');
@@ -1234,17 +1292,17 @@ async function openOrder(id) {
       <div class="otop"><span class="pname">№ ${esc(o.no)}</span>${stBadge(o.status)}</div>
       <div class="pmeta">${fmtDT(o.created)}</div>
       ${me.perms.staff ? `<div class="pmeta">${t('fromUser')}: <b>${esc(o.user.name || '')}</b>${o.user.username ? ' @' + esc(o.user.username) : ''}${o.client ? ` · ${t('client')}: <b>${esc(o.client.name)}</b>` : ''}</div>` : ''}
-      ${o.comment ? `<div class="pmeta">💬 ${esc(o.comment)}</div>` : ''}
-      ${me.perms.staff ? (o.c1 ? `<div class="pmeta">📄 1С: <b>№ ${esc(o.c1.number)}</b></div>` : o.c1Error ? `<div class="pmeta" style="color:var(--red)">⚠️ 1С: ${esc(o.c1Error)}</div>` : '') : ''}
+      ${o.comment ? `<div class="pmeta">${esc(o.comment)}</div>` : ''}
+      ${me.perms.staff ? (o.c1 ? `<div class="pmeta">1С: <b>№ ${esc(o.c1.number)}</b></div>` : o.c1Error ? `<div class="pmeta" style="color:var(--red)">1С: ${esc(o.c1Error)}</div>` : '') : ''}
     </div>
     <div class="card"><table class="act"><tr><th>${t('xCols')[1]}</th><th class="n">${t('xCols')[6]}</th><th class="n">${t('xCols')[8]}</th></tr>
       ${o.items.map(it => `<tr><td>${esc(it.name)}${it.series ? `<div class="sub">${t('ser')} ${esc(it.series)}</div>` : ''}</td><td class="n">${it.qty}</td><td class="n">${money(it.qty * it.price)}</td></tr>`).join('')}
       <tr class="sum"><td>${t('xTotal')}</td><td></td><td class="n">${money(o.total)}</td></tr></table></div>
     <div class="card"><div class="pname" style="margin-bottom:6px">${t('history')}</div>
-      ${o.history.map(h => `<div class="hist">${stBadge(h.s)} <span class="pmeta">${fmtDT(h.t)}${h.by ? ' · ' + esc(h.by) : ''}</span>${h.note ? `<div class="pmeta">💬 ${esc(h.note)}</div>` : ''}</div>`).join('')}
+      ${o.history.map(h => `<div class="hist">${stBadge(h.s)} <span class="pmeta">${fmtDT(h.t)}${h.by ? ' · ' + esc(h.by) : ''}</span>${h.note ? `<div class="pmeta">${esc(h.note)}</div>` : ''}</div>`).join('')}
       ${next}
     </div>
-    <button class="btn sec" id="orepeat">🔁 ${t('repeatOrder')}</button>`;
+    <button class="btn sec" id="orepeat">${t('repeatOrder')}</button>`;
   $('oback').onclick = () => renderOrders();
   $('orepeat').onclick = () => {
     let n = 0;
@@ -1277,10 +1335,10 @@ function showAuth() {
   const pending = me.pending;
   $('catalog').innerHTML = `<div class="authbox">
       <img src="logo-pharm-v2.png" alt="" class="authlogo">
-      <div class="authtitle">${pending ? '⏳ ' + t('authPendingTitle') : '🔐 ' + t('authTitle')}</div>
+      <div class="authtitle">${pending ? '⏳ ' + t('authPendingTitle') : '' + t('authTitle')}</div>
       <p>${pending ? t('authPendingText') : t('authText')}</p>
-      ${pending ? `<button class="btn" id="authCheck">🔄 ${t('authCheck')}</button>`
-                : `<button class="btn" id="authPhone">📱 ${t('authBtn')}</button>`}
+      ${pending ? `<button class="btn" id="authCheck">${t('authCheck')}</button>`
+                : `<button class="btn" id="authPhone">${t('authBtn')}</button>`}
       <div class="note">${t('authNote')}</div>
     </div>`;
   if ($('authCheck')) $('authCheck').onclick = () => waitAuth(1);
@@ -1297,7 +1355,7 @@ async function waitAuth(tries) {
   for (let i = 0; i < tries; i++) {
     await new Promise(r => setTimeout(r, i ? 3000 : 1500));
     try { me = await api('/api/me'); } catch (e) {}
-    if (me.authorized) { document.body.classList.remove('noauth'); toast('✅ ' + t('authOk')); return start(true); }
+    if (me.authorized) { document.body.classList.remove('noauth'); toast('' + t('authOk')); return start(true); }
     if (me.pending) break;
   }
   showAuth();
@@ -1365,7 +1423,7 @@ window.addEventListener('unhandledrejection', e => report('promise', e.reason &&
 
 function showError(title, text) {
   $('status').textContent = '';
-  $('catalog').innerHTML = `<div class="errbox"><div class="big" style="font-size:40px">⚠️</div><div class="pname">${esc(title)}</div>
+  $('catalog').innerHTML = `<div class="errbox"><div class="big" style="font-size:40px"></div><div class="pname">${esc(title)}</div>
     <p>${esc(text)}</p><button class="btn" id="retryBtn">${t('retry')}</button></div>`;
   $('retryBtn').onclick = () => { $('catalog').innerHTML = ''; $('status').textContent = t('loading'); start(); };
 }
@@ -1374,7 +1432,7 @@ async function start() {
   if (!tg || !tg.initData) {
     report('noinit', location.href.slice(0, 120));
     $('status').textContent = '';
-    $('catalog').innerHTML = `<div class="empty"><div class="big">🤖</div>${t('openViaBot')}</div>`;
+    $('catalog').innerHTML = `<div class="empty"><div class="big"></div>${t('openViaBot')}</div>`;
     return;
   }
   loadCart().then(c => { cart = c || {}; updateBadge(); });
