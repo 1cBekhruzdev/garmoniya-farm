@@ -330,7 +330,7 @@
 
   .sheet { position: fixed; inset: 0; z-index: 70; background: rgba(20,15,40,.45); display: none; align-items: flex-end; justify-content: center; }
   .sheet.open { display: flex; }
-  .sheetbox { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + var(--bottom)); }
+  .sheetbox { background: #fff; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + var(--bottom)); }
   .rolelist { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .rolebtn { border: 1px solid #e4e0ee; background: #fff; border-radius: 12px; padding: 13px 14px; text-align: left; font-weight: 600; font-size: 15px; color: #1d1530; }
   .rolebtn.on { border-color: #2b1f4a; background: #2b1f4a; color: #fff; }
@@ -955,7 +955,7 @@ function renderCart() {
   }).join('');
   $('cartFooter').innerHTML = `<div class="card">
       <div class="total"><span>${t('total', rows.length)}</span><strong>${money(total)}</strong></div>
-      ${me.perms.mgr ? `<label class="field" style="margin-top:10px">${t('orderFor')}<select id="orderClient"><option value="">${t('pickOrderClient')}</option>${((me.mgr || {}).clients || []).map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>` : ''}
+      ${me.mgr && me.mgr.clients.length ? `<label class="field" style="margin-top:10px">${t('orderFor')}<select id="orderClient"><option value="">${t('pickOrderClient')}</option>${((me.mgr || {}).clients || []).map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>` : ''}
       <textarea id="comment" placeholder="${esc(t('commentPh'))}"></textarea>
       <button class="btn" id="sendBtn">${t('send')}</button>
       <button class="btn sec" id="xlsBtn">${t('preorder')}</button>
@@ -970,7 +970,7 @@ function renderCart() {
 }
 async function sendOrder() {
   const rows = cartRows(); if (!rows.length) return;
-  if (me.perms.mgr && !(($('orderClient') || {}).value)) { toast(t('pickOrderClient')); return; }
+  if (me.mgr && me.mgr.clients.length && !(($('orderClient') || {}).value)) { toast(t('pickOrderClient')); return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = t('sending');
   try {
     await api('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1263,7 +1263,7 @@ async function renderUsers(force) {
 }
 // контрагенты и организации менеджера (сейчас выключено: менеджер = права начальника отдела)
 const MGR_SCOPE = true;   // галочки организаций у менеджера
-const MGR_CLIENTS = false; // список контрагентов менеджера — выключен (права как у начальника отдела)
+const MGR_CLIENTS = true; // список контрагентов менеджера — выключен (права как у начальника отдела)
 async function mgrSave(body) {
   const r = await api('/api/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const u = usersData.users.find(x => x.id === body.id); if (u) u.mgr = r.mgr;
@@ -1445,6 +1445,36 @@ async function waitAuth(tries) {
   showAuth();
 }
 
+// ---------- владелец в роли менеджера: свои организации и контрагенты ----------
+let selfMgrChanged = false;
+function renderSelfMgr() {
+  const m = me.mgr || { clients: [], orgs: [] };
+  $('selfMgr').innerHTML = `<div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(me.orgs || []).map((o, i) =>
+      `<label class="mgrorg"><input type="checkbox" data-selforg value="${o[0]}" ${m.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
+    <div class="pmeta"><b>${t('mgrClients')}:</b></div>
+    <div class="mgrclients">${m.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-selfdel="${c[0]}">×</button></span>`).join('')}</div>
+    <div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="selfq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist" id="selfres"></div>`;
+  const save = async body => {
+    try { const r = await api('/api/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: me.id, ...body }) });
+      me.mgr = r.mgr; selfMgrChanged = true; toast(t('saved')); renderSelfMgr(); } catch (e) { toast(e.message); }
+  };
+  $('selfMgr').querySelectorAll('[data-selforg]').forEach(cb => cb.onchange = () =>
+    save({ orgs: [...$('selfMgr').querySelectorAll('[data-selforg]')].filter(x => x.checked).map(x => x.value) }));
+  $('selfMgr').querySelectorAll('[data-selfdel]').forEach(b => b.onclick = () => save({ removeClient: b.dataset.selfdel }));
+  const q = $('selfq');
+  let tm; q.oninput = async () => {
+    clearTimeout(tm);
+    tm = setTimeout(async () => {
+      if (!clients) { try { clients = await api('/api/clients'); } catch (e) { return; } }
+      const w = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+      const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 20) : [];
+      $('selfres').innerHTML = res.map(c => `<button class="pick" data-selfadd="${c[0]}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('');
+      $('selfres').querySelectorAll('[data-selfadd]').forEach(b => b.onclick = () => save({ addClient: b.dataset.selfadd }));
+    }, 200);
+  };
+}
+
 // ---------- владелец: выбор своей роли ----------
 function openMyRole() {
   let ov = $('roleSheet');
@@ -1452,9 +1482,11 @@ function openMyRole() {
   const roles = ['admin', 'director', 'head', 'manager', 'client'];
   ov.innerHTML = `<div class="sheetbox"><div class="pname">${t('myRole')}</div><div class="note">${t('myRoleHint')}</div>
     <div class="rolelist">${roles.map(r => `<button class="rolebtn ${me.role === r ? 'on' : ''}" data-myrole="${r}">${t('r_' + r)}</button>`).join('')}</div>
+    ${me.role === 'manager' ? `<div class="mgrbox" id="selfMgr"></div>` : ''}
     <button class="btn sec" id="roleClose">${t('close')}</button></div>`;
   ov.classList.add('open');
-  $('roleClose').onclick = () => ov.classList.remove('open');
+  if ($('selfMgr')) renderSelfMgr();
+  $('roleClose').onclick = () => { ov.classList.remove('open'); if (selfMgrChanged) location.reload(); };
   ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
   ov.querySelectorAll('[data-myrole]').forEach(b => b.onclick = async () => {
     const role = b.dataset.myrole; if (role === me.role) { ov.classList.remove('open'); return; }
