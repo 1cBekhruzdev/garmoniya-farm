@@ -327,6 +327,13 @@
   .mgrclients { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
   .mgrchip { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #e4e0ee; border-radius: 8px; padding: 4px 4px 4px 9px; font-size: 12.5px; }
   .mgrchip button { border: none; background: #fdeceb; color: #e0453a; width: 20px; height: 20px; border-radius: 6px; font-size: 14px; line-height: 1; }
+
+  .sheet { position: fixed; inset: 0; z-index: 70; background: rgba(20,15,40,.45); display: none; align-items: flex-end; justify-content: center; }
+  .sheet.open { display: flex; }
+  .sheetbox { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + var(--bottom)); }
+  .rolelist { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .rolebtn { border: 1px solid #e4e0ee; background: #fff; border-radius: 12px; padding: 13px 14px; text-align: left; font-weight: 600; font-size: 15px; color: #1d1530; }
+  .rolebtn.on { border-color: #2b1f4a; background: #2b1f4a; color: #fff; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -348,6 +355,7 @@
   </div>
   <div class="menu" id="menu">
     <button data-menu="preorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l6 6M15 13l-6 6"/></svg><span data-i18n="preorder"></span></button>
+    <button data-menu="myrole" id="myRoleBtn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i18n="myRole"></span></button>
     <button data-menu="users" id="usersMenuBtn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/></svg><span data-i18n="usersMenu"></span></button>
   </div>
 
@@ -611,6 +619,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
+Object.assign(I18N.ru, { myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -711,6 +722,7 @@ $('menu').addEventListener('click', e => {
   $('menu').classList.remove('open');
   if (b.dataset.menu === 'preorder') exportPreorder();
   if (b.dataset.menu === 'users') go('users');
+  if (b.dataset.menu === 'myrole') openMyRole();
 });
 $('viewer').addEventListener('click', () => $('viewer').classList.remove('open'));
 
@@ -1431,6 +1443,29 @@ async function waitAuth(tries) {
   showAuth();
 }
 
+// ---------- владелец: выбор своей роли ----------
+function openMyRole() {
+  let ov = $('roleSheet');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'roleSheet'; ov.className = 'sheet'; document.body.appendChild(ov); }
+  const roles = ['admin', 'director', 'head', 'manager', 'client'];
+  ov.innerHTML = `<div class="sheetbox"><div class="pname">${t('myRole')}</div><div class="note">${t('myRoleHint')}</div>
+    <div class="rolelist">${roles.map(r => `<button class="rolebtn ${me.role === r ? 'on' : ''}" data-myrole="${r}">${t('r_' + r)}</button>`).join('')}</div>
+    <button class="btn sec" id="roleClose">${t('close')}</button></div>`;
+  ov.classList.add('open');
+  $('roleClose').onclick = () => ov.classList.remove('open');
+  ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
+  ov.querySelectorAll('[data-myrole]').forEach(b => b.onclick = async () => {
+    const role = b.dataset.myrole; if (role === me.role) { ov.classList.remove('open'); return; }
+    b.disabled = true; b.textContent = t('authChecking');
+    try {
+      await api('/api/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: me.id, role }) });
+      // ждём, пока сервер увидит новую роль (до минуты), и перезапускаем приложение
+      for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, 3000)); try { me = await api('/api/me'); } catch (e) {} if (me.role === role) break; }
+      ov.classList.remove('open'); location.reload();
+    } catch (e) { toast(e.message); b.disabled = false; b.textContent = t('r_' + role); }
+  });
+}
+
 // ---------- загрузка каталога ----------
 function updateStatus() {
   if (lastStatusTime) { $('status').textContent = ''; $('status').style.display = 'none'; }
@@ -1509,6 +1544,7 @@ async function start() {
   try { me = await api('/api/me'); }
   catch (e) { report('me', e.message); showError(t('loginFail'), e.message); return; }
   $('usersMenuBtn').style.display = me.perms.manage ? 'flex' : 'none';
+  $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
   try { await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
