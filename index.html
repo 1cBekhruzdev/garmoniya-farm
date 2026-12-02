@@ -1226,15 +1226,19 @@ function renderPromo() {
 let usersData = null;
 async function renderUsers(force) {
   const box = $('usersList');
-  if (!me.perms.manage) { box.innerHTML = `<div class="empty">${t('noAccess')}</div>`; return; }
+  if (!me.perms.users) { box.innerHTML = `<div class="empty">${t('noAccess')}</div>`; return; }
   if (!usersData || force) {
     box.innerHTML = `<div class="note">${t('listLoading')}</div>`;
     try { usersData = await api('/api/users'); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   }
   const w = norm(($('uq') || {}).value || '').trim().split(/\s+/).filter(Boolean);
   const list = usersData.users.filter(u => !w.length || w.every(x => norm(`${u.name} ${u.username} ${u.id} ${u.client ? u.client.name : ''}`).includes(x)));
+  const lead = me.perms.manage || me.perms.owner;          // руководство: меняет всё (кроме админа — только админ)
+  const RL = ['client', 'manager', 'head', 'director', 'admin'];
+  const lvl = r => RL.indexOf(r);
+  const canSet = r => lead ? !(r === 'admin' && !me.perms.top && !me.perms.owner) : lvl(r) < lvl(me.role);
   const opt = (u, r) => {
-    const lock = r === 'admin' && !me.perms.top;
+    const lock = !canSet(r) && u.role !== r;
     return `<option value="${r}" ${u.role === r ? 'selected' : ''} ${lock ? 'disabled' : ''}>${t('r_' + r)}</option>`;
   };
   const reqs = usersData.users.filter(u => u.pending);
@@ -1242,13 +1246,13 @@ async function renderUsers(force) {
       <div class="reqrow"><div><b>${esc(u.name || '—')}</b>${u.username ? ' @' + esc(u.username) : ''}<div class="pmeta">${esc(u.phone || '')} · ID ${esc(u.id)}</div></div>
         <div class="reqbtns"><button class="ostbtn ost-accepted" data-appr="${u.id}">${t('approve')}</button><button class="ostbtn ost-cancelled" data-decl="${u.id}">${t('decline')}</button></div></div>`).join('')}</div>` : '';
   box.innerHTML = reqHtml + list.filter(u => !u.pending).map(u => {
-    const locked = u.role === 'admin' && !me.perms.top;
+    const locked = lead ? (u.role === 'admin' && !me.perms.top && !me.perms.owner) : !canSet(u.role);
     const isMe = u.id === me.id;
     return `<div class="urow" data-uid="${u.id}">
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
         <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
-        ${MGR_SCOPE && u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
+        ${MGR_SCOPE && lead && u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
           <div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(usersData.orgs || []).map((o, i) => `<label class="mgrorg"><input type="checkbox" data-mgrorg="${u.id}" value="${o[0]}" ${u.mgr.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
           ${MGR_CLIENTS ? `<div class="pmeta"><b>${t('mgrClients')}:</b></div>
           <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
@@ -1577,7 +1581,7 @@ async function start() {
   loadCart().then(c => { cart = c || {}; updateBadge(); });
   try { me = await api('/api/me'); }
   catch (e) { report('me', e.message); showError(t('loginFail'), e.message); return; }
-  $('usersMenuBtn').style.display = me.perms.manage ? 'flex' : 'none';
+  $('usersMenuBtn').style.display = me.perms.users ? 'flex' : 'none';
   $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
   try { await loadCatalog(); }
