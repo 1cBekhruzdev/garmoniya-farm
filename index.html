@@ -1248,7 +1248,7 @@ async function renderUsers(force) {
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
         <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
-        ${u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
+        ${MGR_SCOPE && u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
           <div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(usersData.orgs || []).map((o, i) => `<label class="mgrorg"><input type="checkbox" data-mgrorg="${u.id}" value="${o[0]}" ${u.mgr.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
           <div class="pmeta"><b>${t('mgrClients')}:</b></div>
           <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
@@ -1261,7 +1261,8 @@ async function renderUsers(force) {
     </div>`;
   }).join('') || `<div class="note">${t('nothing')}</div>`;
 }
-// контрагенты и организации менеджера
+// контрагенты и организации менеджера (сейчас выключено: менеджер = права начальника отдела)
+const MGR_SCOPE = false;
 async function mgrSave(body) {
   const r = await api('/api/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const u = usersData.users.find(x => x.id === body.id); if (u) u.mgr = r.mgr;
