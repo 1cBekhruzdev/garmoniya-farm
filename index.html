@@ -320,6 +320,7 @@
   h2.title { font-size: 22px; font-weight: 700; margin: 8px 2px 14px; }
   .authtitle { color: #1d1530; }
   .reqbox { background: #fffaf0; border-color: #f2dca8; }
+  .badge-bonus { display: inline-block; background: #1f9e46; color: #fff; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; letter-spacing: .4px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -780,7 +781,7 @@ function prodHtml(p) {
     <div class="prow" data-act="toggle" data-p="${p.id}">
       ${photo}
       <div class="pinfo">
-        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${esc(p.name)}</div>
+        <div class="pname">${isPromo(p) ? `<span class="badge-promo">${t('promo')}</span>` : ''}${p.bonus ? `<span class="badge-bonus">${t('bonusBadge')}</span>` : ''}${esc(p.name)}</div>
         <div class="pmeta"><span class="maker">${esc(p.maker || '—')}</span> · ${cnt}</div>
         ${single && !open ? loadText(p.batches[0].load) : ''}
       </div>
