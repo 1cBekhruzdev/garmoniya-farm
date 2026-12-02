@@ -764,7 +764,7 @@ const inCart = k => (cart[k] ? cart[k].q : 0);
 function setQty(k, q) {
   const b = batchById.get(k);
   let max = 99999;
-  if (b && b.qty) { const idx = visibleOrgIdx(); if (idx.length) max = idx.reduce((s, i) => s + b.qty[i], 0); }
+  if (b && b.qty) max = b.qty[0] + b.qty[1];
   q = Math.max(0, Math.min(Math.floor(q) || 0, max));
   if (!q) delete cart[k];
   else if (b) cart[k] = { q, name: b.name, price: b.price, code: b.code, series: b.series, exp: b.exp, maker: b.p.maker };
@@ -786,14 +786,14 @@ function visibleOrgIdx() {
   return (me.orgs || []).map((o, i) => (me.mgrOrgs.includes(o[0]) ? i : -1)).filter(i => i >= 0);
 }
 function qtyHtml(b) {
-  if (!b.qty) return '';
-  if (Array.isArray(me.mgrOrgs)) {
-    const idx = visibleOrgIdx();
-    if (!idx.length) return '';
-    return `<div class="qty">${idx.map(i => `${esc(orgName(i))}: <b>${fmt.format(b.qty[i])}</b>`).join(' · ')}</div>`;
-  }
+  if (!b.qty) return '';                         // клиентам количества не приходят вовсе
   const tot = b.qty[0] + b.qty[1];
   const rsv = b.qty[2] ? ` · <span class="rsv">${t('reserved')}: ${fmt.format(b.qty[2])}</span>` : '';
+  if (Array.isArray(me.mgrOrgs)) {               // менеджер: всегда общее количество + разбивка по выбранным руководством организациям
+    const idx = visibleOrgIdx();
+    const parts = idx.map(i => ` · ${esc(orgName(i))}: <b>${fmt.format(b.qty[i])}</b>`).join('');
+    return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b>${parts}${rsv}</div>`;
+  }
   if (me.perms.orgs) return `<div class="qty">${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b>${rsv}</div>`;
   return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b>${rsv}</div>`;
 }
