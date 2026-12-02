@@ -619,9 +619,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -764,7 +764,7 @@ const inCart = k => (cart[k] ? cart[k].q : 0);
 function setQty(k, q) {
   const b = batchById.get(k);
   let max = 99999;
-  if (b && b.qty) { const idx = me.perms.mgr ? visibleOrgIdx() : [0, 1]; if (idx.length) max = idx.reduce((s, i) => s + b.qty[i], 0); }
+  if (b && b.qty) { const idx = visibleOrgIdx(); if (idx.length) max = idx.reduce((s, i) => s + b.qty[i], 0); }
   q = Math.max(0, Math.min(Math.floor(q) || 0, max));
   if (!q) delete cart[k];
   else if (b) cart[k] = { q, name: b.name, price: b.price, code: b.code, series: b.series, exp: b.exp, maker: b.p.maker };
@@ -782,12 +782,12 @@ function expHtml(exp) {
 }
 // какие организации видит пользователь: сотрудник — обе, менеджер — прикреплённые
 function visibleOrgIdx() {
-  if (!me.perms.mgr) return [0, 1];
-  return (me.orgs || []).map((o, i) => (me.mgr && me.mgr.orgs.includes(o[0]) ? i : -1)).filter(i => i >= 0);
+  if (!Array.isArray(me.mgrOrgs)) return [0, 1];
+  return (me.orgs || []).map((o, i) => (me.mgrOrgs.includes(o[0]) ? i : -1)).filter(i => i >= 0);
 }
 function qtyHtml(b) {
   if (!b.qty) return '';
-  if (me.perms.mgr) {
+  if (Array.isArray(me.mgrOrgs)) {
     const idx = visibleOrgIdx();
     if (!idx.length) return '';
     return `<div class="qty">${idx.map(i => `${esc(orgName(i))}: <b>${fmt.format(b.qty[i])}</b>`).join(' · ')}</div>`;
@@ -1250,9 +1250,9 @@ async function renderUsers(force) {
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
         ${MGR_SCOPE && u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
           <div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(usersData.orgs || []).map((o, i) => `<label class="mgrorg"><input type="checkbox" data-mgrorg="${u.id}" value="${o[0]}" ${u.mgr.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
-          <div class="pmeta"><b>${t('mgrClients')}:</b></div>
+          ${MGR_CLIENTS ? `<div class="pmeta"><b>${t('mgrClients')}:</b></div>
           <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
-            <button class="mini-link" data-mgradd="${u.id}">${t('addMgrClient')}</button></div>
+            <button class="mini-link" data-mgradd="${u.id}">${t('addMgrClient')}</button></div>` : ''}
           <div class="ulinkbox" id="mgb-${u.id}"></div></div>`) : ''}
         ${u.role === 'client' ? `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
                                                        : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
@@ -1262,7 +1262,8 @@ async function renderUsers(force) {
   }).join('') || `<div class="note">${t('nothing')}</div>`;
 }
 // контрагенты и организации менеджера (сейчас выключено: менеджер = права начальника отдела)
-const MGR_SCOPE = false;
+const MGR_SCOPE = true;   // галочки организаций у менеджера
+const MGR_CLIENTS = false; // список контрагентов менеджера — выключен (права как у начальника отдела)
 async function mgrSave(body) {
   const r = await api('/api/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const u = usersData.users.find(x => x.id === body.id); if (u) u.mgr = r.mgr;
