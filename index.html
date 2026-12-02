@@ -1236,12 +1236,12 @@ async function renderUsers(force) {
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
         <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
-        ${u.role === 'manager' && u.mgr ? `<div class="mgrbox">
+        ${u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
           <div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(usersData.orgs || []).map((o, i) => `<label class="mgrorg"><input type="checkbox" data-mgrorg="${u.id}" value="${o[0]}" ${u.mgr.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
           <div class="pmeta"><b>${t('mgrClients')}:</b></div>
           <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
             <button class="mini-link" data-mgradd="${u.id}">${t('addMgrClient')}</button></div>
-          <div class="ulinkbox" id="mgb-${u.id}"></div></div>` : ''}
+          <div class="ulinkbox" id="mgb-${u.id}"></div></div>`) : ''}
         ${u.role === 'client' ? `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
                                                        : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
       </div>
@@ -1294,6 +1294,7 @@ document.addEventListener('change', async e => {
   try {
     await api('/api/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, role }) });
     u.role = role; toast(t('roleSaved', u.name || id, t('r_' + role))); haptic('success');
+    if (role === 'manager') { await renderUsers(true); return; }
   } catch (err) { toast(err.message); haptic('error'); }
   renderUsers();
 });
