@@ -321,6 +321,12 @@
   .authtitle { color: #1d1530; }
   .reqbox { background: #fffaf0; border-color: #f2dca8; }
   .badge-bonus { display: inline-block; background: #1f9e46; color: #fff; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 2px 6px; margin-right: 6px; vertical-align: 2px; letter-spacing: .4px; }
+
+  .mgrbox { margin-top: 8px; padding: 10px; background: #f8f7fc; border: 1px solid #ebe8f2; border-radius: 12px; }
+  .mgrorg { margin-right: 10px; white-space: nowrap; color: #1d1530; }
+  .mgrclients { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+  .mgrchip { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #e4e0ee; border-radius: 8px; padding: 4px 4px 4px 9px; font-size: 12.5px; }
+  .mgrchip button { border: none; background: #fdeceb; color: #e0453a; width: 20px; height: 20px; border-radius: 6px; font-size: 14px; line-height: 1; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -596,6 +602,15 @@ for (const l in I18N_LOAD) Object.assign(I18N[l], I18N_LOAD[l]);
 Object.assign(I18N.ru, { loadLabel: 'Нагрузка', bonusLabel: 'Бонус' });
 Object.assign(I18N.uzc, { loadLabel: 'Юклама', bonusLabel: 'Бонус' });
 Object.assign(I18N.uz, { loadLabel: 'Yuklama', bonusLabel: 'Bonus' });
+const I18N_MGR = {
+  ru: { mgrOrgs: 'Склады (организации)', mgrClients: 'Контрагенты менеджера', addMgrClient: '+ Добавить контрагента', orderFor: 'Контрагент для заказа',
+    pickOrderClient: 'Выберите контрагента', noMgrClients: 'К вам ещё не прикреплены контрагенты — обратитесь к администратору', saved: 'Сохранено' },
+  uzc: { mgrOrgs: 'Омборлар (ташкилотлар)', mgrClients: 'Менежер контрагентлари', addMgrClient: '+ Контрагент қўшиш', orderFor: 'Буюртма учун контрагент',
+    pickOrderClient: 'Контрагентни танланг', noMgrClients: 'Сизга ҳали контрагентлар бириктирилмаган — администраторга мурожаат қилинг', saved: 'Сақланди' },
+  uz: { mgrOrgs: 'Omborlar (tashkilotlar)', mgrClients: 'Menejer kontragentlari', addMgrClient: '+ Kontragent qo‘shish', orderFor: 'Buyurtma uchun kontragent',
+    pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
+};
+for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -737,7 +752,7 @@ const inCart = k => (cart[k] ? cart[k].q : 0);
 function setQty(k, q) {
   const b = batchById.get(k);
   let max = 99999;
-  if (b && b.qty) max = b.qty[0] + b.qty[1];
+  if (b && b.qty) { const idx = me.perms.mgr ? visibleOrgIdx() : [0, 1]; if (idx.length) max = idx.reduce((s, i) => s + b.qty[i], 0); }
   q = Math.max(0, Math.min(Math.floor(q) || 0, max));
   if (!q) delete cart[k];
   else if (b) cart[k] = { q, name: b.name, price: b.price, code: b.code, series: b.series, exp: b.exp, maker: b.p.maker };
@@ -753,8 +768,18 @@ function expHtml(exp) {
   const months = (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
   return `<span class="exp ${months < 0 ? 'gone' : months < 6 ? 'soon' : ''}">${t('until', String(m).padStart(2, '0') + '.' + y)}</span>`;
 }
+// какие организации видит пользователь: сотрудник — обе, менеджер — прикреплённые
+function visibleOrgIdx() {
+  if (!me.perms.mgr) return [0, 1];
+  return (me.orgs || []).map((o, i) => (me.mgr && me.mgr.orgs.includes(o[0]) ? i : -1)).filter(i => i >= 0);
+}
 function qtyHtml(b) {
   if (!b.qty) return '';
+  if (me.perms.mgr) {
+    const idx = visibleOrgIdx();
+    if (!idx.length) return '';
+    return `<div class="qty">${idx.map(i => `${esc(orgName(i))}: <b>${fmt.format(b.qty[i])}</b>`).join(' · ')}</div>`;
+  }
   const tot = b.qty[0] + b.qty[1];
   const rsv = b.qty[2] ? ` · <span class="rsv">${t('reserved')}: ${fmt.format(b.qty[2])}</span>` : '';
   if (me.perms.orgs) return `<div class="qty">${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b>${rsv}</div>`;
@@ -918,6 +943,7 @@ function renderCart() {
   }).join('');
   $('cartFooter').innerHTML = `<div class="card">
       <div class="total"><span>${t('total', rows.length)}</span><strong>${money(total)}</strong></div>
+      ${me.perms.mgr ? `<label class="field" style="margin-top:10px">${t('orderFor')}<select id="orderClient"><option value="">${t('pickOrderClient')}</option>${((me.mgr || {}).clients || []).map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>` : ''}
       <textarea id="comment" placeholder="${esc(t('commentPh'))}"></textarea>
       <button class="btn" id="sendBtn">${t('send')}</button>
       <button class="btn sec" id="xlsBtn">${t('preorder')}</button>
@@ -932,10 +958,11 @@ function renderCart() {
 }
 async function sendOrder() {
   const rows = cartRows(); if (!rows.length) return;
+  if (me.perms.mgr && !(($('orderClient') || {}).value)) { toast(t('pickOrderClient')); return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = t('sending');
   try {
     await api('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ comment: ($('comment') || {}).value || '', items: rows.map(r => ({ key: r.k, name: r.name, series: r.series, qty: r.q, price: r.price })) }) });
+      body: JSON.stringify({ comment: ($('comment') || {}).value || '', clientKey: ($('orderClient') || {}).value || '', items: rows.map(r => ({ key: r.k, name: r.name, series: r.series, qty: r.q, price: r.price })) }) });
     haptic('success');
     const done = () => { cart = {}; saveCart(); updateBadge(); renderCart(); go('orders'); };
     tg && tg.showAlert ? tg.showAlert(t('sent'), done) : (alert(t('sent')), done());
@@ -1021,7 +1048,12 @@ function renderActForm() {
   if (f.dataset.ready) return;
   const today = new Date(), first = new Date(today.getFullYear(), today.getMonth(), 1);
   let who = '';
-  if (me.perms.staff) {
+  if (me.perms.mgr) {
+    const list = (me.mgr || {}).clients || [];
+    who = list.length ? `<label class="field">${t('client')}<select id="mgrClient"><option value="">${t('pickClient')}</option>${list.map(c =>
+      `<option value="${c[0]}" ${actClient && actClient.key === c[0] ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label>`
+      : `<div class="note">${t('noMgrClients')}</div>`;
+  } else if (me.perms.staff) {
     who = `<div class="field">${t('client')}<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="cq" type="search" placeholder="${esc(t('clientPh'))}" autocomplete="off"></div></div>
       <div class="picklist" id="clist"></div><div class="chosen" id="chosen">${actClient ? '' + esc(actClient.name) : ''}</div>`;
@@ -1049,6 +1081,7 @@ function renderActForm() {
     <button class="btn" id="actBtn">${t('make')}</button><div class="err" id="actErr"></div>`;
   f.dataset.ready = 1;
   $('actBtn').onclick = loadAct;
+  if ($('mgrClient')) $('mgrClient').onchange = e => { const c = me.mgr.clients.find(x => x[0] === e.target.value); actClient = c ? { key: c[0], name: c[1] } : null; };
   $('aacc').addEventListener('change', e => { actAccList = e.target.value; });
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('[data-pr]'); if (!b) return;
@@ -1203,6 +1236,12 @@ async function renderUsers(force) {
       <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
         <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
+        ${u.role === 'manager' && u.mgr ? `<div class="mgrbox">
+          <div class="pmeta"><b>${t('mgrOrgs')}:</b> ${(usersData.orgs || []).map((o, i) => `<label class="mgrorg"><input type="checkbox" data-mgrorg="${u.id}" value="${o[0]}" ${u.mgr.orgs.includes(o[0]) ? 'checked' : ''}> ${esc(orgName(i))}</label>`).join(' ')}</div>
+          <div class="pmeta"><b>${t('mgrClients')}:</b></div>
+          <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
+            <button class="mini-link" data-mgradd="${u.id}">${t('addMgrClient')}</button></div>
+          <div class="ulinkbox" id="mgb-${u.id}"></div></div>` : ''}
         ${u.role === 'client' ? `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
                                                        : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
       </div>
@@ -1210,6 +1249,35 @@ async function renderUsers(force) {
     </div>`;
   }).join('') || `<div class="note">${t('nothing')}</div>`;
 }
+// контрагенты и организации менеджера
+async function mgrSave(body) {
+  const r = await api('/api/mgr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const u = usersData.users.find(x => x.id === body.id); if (u) u.mgr = r.mgr;
+  toast(t('saved')); renderUsers();
+}
+document.addEventListener('change', e => {
+  const cb = e.target.closest('[data-mgrorg]'); if (!cb) return;
+  const id = cb.dataset.mgrorg;
+  const orgs = [...document.querySelectorAll(`[data-mgrorg="${id}"]`)].filter(x => x.checked).map(x => x.value);
+  mgrSave({ id, orgs }).catch(err => toast(err.message));
+});
+document.addEventListener('click', async e => {
+  const del = e.target.closest('[data-mgrdel]');
+  if (del) { mgrSave({ id: del.dataset.mgrdel, removeClient: del.dataset.k }).catch(err => toast(err.message)); return; }
+  const pick = e.target.closest('[data-mgrpick]');
+  if (pick) { mgrSave({ id: pick.dataset.mgrpick, addClient: pick.dataset.k }).catch(err => toast(err.message)); return; }
+  const add = e.target.closest('[data-mgradd]'); if (!add) return;
+  const id = add.dataset.mgradd, box = $('mgb-' + id);
+  box.innerHTML = `<div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" class="ulq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist ulres"></div>`;
+  const inp = box.querySelector('.ulq'); inp.focus();
+  if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`; clients = await api('/api/clients'); box.querySelector('.ulres').innerHTML = ''; }
+  let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => {
+    const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
+    const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
+    box.querySelector('.ulres').innerHTML = res.map(c => `<button class="pick" data-mgrpick="${id}" data-k="${c[0]}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('');
+  }, 200); });
+});
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-appr], [data-decl]'); if (!a) return;
   const id = a.dataset.appr || a.dataset.decl, ok = !!a.dataset.appr;
@@ -1276,7 +1344,7 @@ async function renderOrders(force) {
     <div class="ocard" data-oid="${o.id}">
       <div class="otop"><b>№ ${esc(o.no)}</b>${stBadge(o.s)}</div>
       <div class="pmeta">${fmtDT(o.d)} · ${t('positions', o.k)}</div>
-      ${me.perms.staff ? `<div class="pmeta">${esc(o.c || o.n || '')}${o.c && o.n ? ' · ' + esc(o.n) : ''}</div>` : ''}
+      ${me.perms.staff || me.perms.mgr ? `<div class="pmeta">${esc(o.c || o.n || '')}${o.c && o.n ? ' · ' + esc(o.n) : ''}</div>` : ''}
       <div class="ototal">${money(o.t)}</div>
     </div>`).join('') + '</div>' : `<div class="empty"><div class="big"></div>${t('noOrders')}</div>`);
 }
@@ -1285,7 +1353,7 @@ async function openOrder(id) {
   box.innerHTML = `<div class="note">${t('listLoading')}</div>`;
   let o;
   try { o = await api('/api/orders/' + encodeURIComponent(id)); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
-  const next = me.perms.staff ? `<div class="field" style="margin-top:12px">${t('changeStatus')}
+  const next = me.perms.staff || me.perms.mgr ? `<div class="field" style="margin-top:12px">${t('changeStatus')}
       <div class="ostbtns">${OST.filter(s => s !== o.status).map(s => `<button class="ostbtn ost-${s}" data-ost="${s}" data-oid="${o.id}">${OST_ICON[s]} ${t('st_' + s)}</button>`).join('')}</div>
       <textarea id="onote" placeholder="${esc(t('statusNote'))}"></textarea></div>` : '';
   box.innerHTML = `<button class="linkbtn back" id="oback">← ${t('backToOrders')}</button>
