@@ -884,7 +884,8 @@ function filtered() {
   if (filter === 'promo') list = list.filter(isPromo);
   if (filter === 'cart') list = list.filter(p => p.batches.some(b => inCart(b.k)));
   if (words.length) list = list.filter(p => words.every(w => p.s.includes(w)));
-  if (sortMode === 'priceAsc') list = [...list].sort((a, b) => a.min - b.min || sortName(a.name, b.name));
+  const pr = p => p.min > 0 ? p.min : Infinity;   // без цены — в конец
+  if (sortMode === 'priceAsc') list = [...list].sort((a, b) => pr(a) - pr(b) || sortName(a.name, b.name));
   if (sortMode === 'priceDesc') list = [...list].sort((a, b) => b.min - a.min || sortName(a.name, b.name));
   return list;
 }
