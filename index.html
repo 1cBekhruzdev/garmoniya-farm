@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Garmoniya Farm</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -822,7 +822,8 @@ function prodHtml(p) {
   const action = single ? control(p.batches[0].k) : `<button class="add ${inCartCnt ? '' : 'ghost'}" data-act="toggle" data-p="${p.id}">${inCartCnt ? t('inCartN', inCartCnt) : t('choose')}</button>`;
   const src = photoSrc(p);
   // фото — слева от названия; если фото нет, ставим заглушку, чтобы строки были ровными
-  const photo = src ? `<img class="thumb" loading="lazy" src="${src}" data-act="view" data-p="${p.id}" alt="" onerror="this.outerHTML='<div class=&quot;thumb ph&quot;></div>'">`
+  const tsrc = thumbSrc(p);
+  const photo = src ? `<img class="thumb" loading="lazy" decoding="async" src="${tsrc}" data-full="${src}" data-act="view" data-p="${p.id}" alt="" onerror="if(this.src!==this.dataset.full&&!this.dataset.f){this.dataset.f=1;this.src=this.dataset.full}else{this.outerHTML='<div class=&quot;thumb ph&quot;></div>'}">`
                     : '<div class="thumb ph"></div>';
   let html = `<div class="prod ${open ? 'open' : ''}" data-prod="${p.id}">
     <div class="prow" data-act="toggle" data-p="${p.id}">
@@ -859,6 +860,7 @@ function photoSrc(p) {
   if (hasCatPhoto(p)) return `photos/${p.id}.jpg`;
   return '';
 }
+const thumbSrc = p => (!p.photo && hasCatPhoto(p)) ? `photos/t/${p.id}.jpg` : photoSrc(p);
 async function toggleCatPhoto(pid, show) {
   try {
     await api('/api/hidephoto?p=' + encodeURIComponent(pid) + (show ? '&show=1' : ''), { method: 'POST' });
@@ -1551,13 +1553,22 @@ const catCacheReady = Promise.race([idb.get('cat'), new Promise(r => setTimeout(
   .then(c => { if (c && c.dict && c.gv) { catDict = c.dict; catGv = c.gv; return c; } return null; });
 let catFetch = null;   // запрос каталога стартует сразу, параллельно с /api/me
 function fetchCatalog() {
-  return catFetch || (catFetch = catCacheReady.then(() => api('/api/catalog' + (catGv ? '?gv=' + encodeURIComponent(catGv) : ''))));
+  return catFetch || (catFetch = catCacheReady.then(c => {
+    const q = new URLSearchParams();
+    if (catGv) q.set('gv', catGv);
+    if (c && c.data && c.data.stock && c.data.t) q.set('st', c.data.t);
+    return api('/api/catalog?' + q);
+  }));
 }
 async function loadCatalog() {
   const cached = await catCacheReady;
   if (cached && cached.data && !catalogLoaded) { try { buildCatalog(cached.data, cached.dict); } catch (e) {} }
   let data;
   try { data = await fetchCatalog(); } finally { catFetch = null; }
+  if (data.stock === null) {
+    if (cached && cached.data && cached.data.t === data.t) data.stock = cached.data.stock;
+    else data = await api('/api/catalog' + (catGv ? '?gv=' + encodeURIComponent(catGv) : ''));
+  }
   if (data.goods) { catDict = { goods: data.goods, vids: data.vids }; catGv = data.gv; }
   if (!catDict) throw new Error('нет справочника товаров');
   buildCatalog(data, catDict);
