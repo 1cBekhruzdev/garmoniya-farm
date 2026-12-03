@@ -334,6 +334,11 @@
   .rolelist { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .rolebtn { border: 1px solid #e4e0ee; background: #fff; border-radius: 12px; padding: 13px 14px; text-align: left; font-weight: 600; font-size: 15px; color: #1d1530; }
   .rolebtn.on { border-color: #2b1f4a; background: #2b1f4a; color: #fff; }
+  .chips { align-items: center; }
+  .sortsel { margin-left: auto; flex: none; border: 1px solid #e4e0ee; background: #fff; color: #4a4360; font: inherit; font-size: 13px; font-weight: 600;
+    border-radius: 18px; padding: 7px 28px 7px 12px; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a4360' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 13px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -369,6 +374,11 @@
         <div class="chips" id="chips">
           <button class="chip on" data-f="all" data-i18n="chipAll"></button>
           <button class="chip" data-f="promo" data-i18n="chipPromo"></button>
+          <select class="sortsel" id="sortSel">
+            <option value="name" data-i18n="sortName"></option>
+            <option value="priceAsc" data-i18n="sortPriceAsc"></option>
+            <option value="priceDesc" data-i18n="sortPriceDesc"></option>
+          </select>
         </div>
         <div class="status" id="status"></div>
       </div>
@@ -619,9 +629,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -874,6 +884,8 @@ function filtered() {
   if (filter === 'promo') list = list.filter(isPromo);
   if (filter === 'cart') list = list.filter(p => p.batches.some(b => inCart(b.k)));
   if (words.length) list = list.filter(p => words.every(w => p.s.includes(w)));
+  if (sortMode === 'priceAsc') list = [...list].sort((a, b) => a.min - b.min || sortName(a.name, b.name));
+  if (sortMode === 'priceDesc') list = [...list].sort((a, b) => b.min - a.min || sortName(a.name, b.name));
   return list;
 }
 function renderCatalog() {
@@ -893,6 +905,14 @@ $('uq').addEventListener('input', () => renderUsers());
 $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { shown = PAGE; renderCatalog(); }, 150); });
 $('more').addEventListener('click', () => { shown += PAGE; renderCatalog(); });
 new IntersectionObserver(es => { if (es[0].isIntersecting && $('more').style.display !== 'none') { shown += PAGE; renderCatalog(); } }).observe($('more'));
+let sortMode = 'name';
+try { sortMode = localStorage.getItem('sortMode') || 'name'; } catch (e) {}
+$('sortSel').value = sortMode;
+$('sortSel').addEventListener('change', e => {
+  sortMode = e.target.value; shown = PAGE;
+  try { localStorage.setItem('sortMode', sortMode); } catch (x) {}
+  renderCatalog(); haptic();
+});
 $('chips').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   filter = c.dataset.f; shown = PAGE;
@@ -1442,7 +1462,8 @@ async function waitAuth(tries) {
   $('catalog').querySelector('.authbox p').textContent = t('authChecking');
   for (let i = 0; i < tries; i++) {
     await new Promise(r => setTimeout(r, i ? 3000 : 1500));
-    try { me = await api('/api/me'); } catch (e) {}
+    fetchCatalog().catch(() => { catFetch = null; });
+  try { me = await api('/api/me'); } catch (e) {}
     if (me.authorized) { document.body.classList.remove('noauth'); toast('' + t('authOk')); return start(true); }
     if (me.pending) break;
   }
@@ -1511,13 +1532,39 @@ function updateStatus() {
   $('status').textContent = t('status', fmt.format(products.length), fmt.format(batchById.size),
     lastStatusTime.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
 }
+// кэш каталога на телефоне (IndexedDB): при открытии сразу показываем прошлый каталог, свежий подгружаем следом
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('garmoniya', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const q = fn(db.transaction('kv', mode).objectStore('kv')); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+  }));
+  return { get: k => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => null) };
+})();
+let catDict = null, catGv = '';
+const catCacheReady = Promise.race([idb.get('cat'), new Promise(r => setTimeout(() => r(null), 1500))])
+  .then(c => { if (c && c.dict && c.gv) { catDict = c.dict; catGv = c.gv; return c; } return null; });
+let catFetch = null;   // запрос каталога стартует сразу, параллельно с /api/me
+function fetchCatalog() {
+  return catFetch || (catFetch = catCacheReady.then(() => api('/api/catalog' + (catGv ? '?gv=' + encodeURIComponent(catGv) : ''))));
+}
 async function loadCatalog() {
-  let cached = null, cv = '';
-  try { cv = localStorage.getItem('gv2') || ''; cached = cv && JSON.parse(localStorage.getItem('dict2')); } catch (e) { cached = null; }
-  if (!cached) cv = '';
-  const data = await api('/api/catalog' + (cv ? '?gv=' + encodeURIComponent(cv) : ''));
-  let dict = cached;
-  if (data.goods) { dict = { goods: data.goods, vids: data.vids }; try { localStorage.setItem('dict2', JSON.stringify(dict)); localStorage.setItem('gv2', data.gv); } catch (e) {} }
+  const cached = await catCacheReady;
+  if (cached && cached.data && !catalogLoaded) { try { buildCatalog(cached.data, cached.dict); } catch (e) {} }
+  let data;
+  try { data = await fetchCatalog(); } finally { catFetch = null; }
+  if (data.goods) { catDict = { goods: data.goods, vids: data.vids }; catGv = data.gv; }
+  if (!catDict) throw new Error('нет справочника товаров');
+  buildCatalog(data, catDict);
+  const keep = Object.assign({}, data); delete keep.goods; delete keep.vids;
+  idb.set('cat', { gv: catGv, dict: catDict, data: keep });
+  try { localStorage.removeItem('dict2'); localStorage.removeItem('gv2'); } catch (e) {}
+}
+function buildCatalog(data, dict) {
   photos = data.photos || {};
   hiddenPhotos = new Set(data.hiddenPhotos || []);
   const loads = data.loads || {};
@@ -1542,7 +1589,6 @@ async function loadCatalog() {
     p.min = Math.min(...p.batches.map(b => b.price)); p.max = Math.max(...p.batches.map(b => b.price));
     p.s = norm([p.name, p.maker, ...p.batches.map(b => b.name)].join(' '));
   }
-  await catPhotosReady;
   // строго по алфавиту, как в 1С: цифры → латиница → кириллица
   products.sort((a, b) => sortName(a.name, b.name));
   for (const k in cart) { const b = batchById.get(k); if (b) Object.assign(cart[k], { price: b.price, name: b.name, series: b.series, exp: b.exp, maker: b.p.maker }); }
@@ -1584,7 +1630,7 @@ async function start() {
   $('usersMenuBtn').style.display = me.perms.users ? 'flex' : 'none';
   $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
-  try { await loadCatalog(); }
+  try { await catPhotosReady; await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
 }
 applyStatic();
