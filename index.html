@@ -1493,8 +1493,9 @@ async function renderUsers(force) {
           <div class="mgrclients">${u.mgr.clients.map(c => `<span class="mgrchip">${esc(c[1])}<button data-mgrdel="${u.id}" data-k="${c[0]}" title="${t('del')}">×</button></span>`).join('')}
             <button class="mini-link" data-mgradd="${u.id}">${t('addMgrClient')}</button></div>` : ''}
           <div class="ulinkbox" id="mgb-${u.id}"></div></div>`) : ''}
-        ${u.role === 'client' ? `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
-                                                       : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>` : ''}
+        ${u.role === 'client' ? (me.role === 'client' ? (u.client ? `<div class="pmeta">${esc(u.client.name)}</div>` : '')
+          : `<div class="pmeta">${u.client ? `${esc(u.client.name)} <button class="mini-link" data-ulink="${u.id}">${t('change')}</button> <button class="mini-link red" data-uunlink="${u.id}">${t('unlink')}</button>`
+                                                       : `<button class="mini-link" data-ulink="${u.id}">${t('linkClient')}</button>`}</div><div class="ulinkbox" id="ulb-${u.id}"></div>`) : ''}
       </div>
       <select class="urole role-${u.role}" data-urole="${u.id}" ${locked ? 'disabled' : ''}>${usersData.order.map(r => opt(u, r)).join('')}</select>
     </div>`;
