@@ -39,6 +39,22 @@
   .hbtn svg { width: 20px; height: 20px; }
   #menuBtn { right: 10px; }
   #fsBtn { left: 10px; display: none; }
+  /* приветствие слева от логотипа: «Здравствуйте», имя, у клиента — контрагент */
+  .hgreet { position: absolute; left: 16px; top: calc(var(--top) + 50%); transform: translateY(-50%); max-width: calc(50% - 150px);
+            line-height: 1.3; font-size: 13px; font-weight: 400; color: #6f6782; }
+  header.hasfs .hgreet { left: 58px; max-width: calc(50% - 190px); }
+  .hgreet > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hgreet .hg2 { font-size: 15px; font-weight: 500; color: #1d1530; }
+  .hgreet .hg3 { font-size: 12px; }
+  .hgreet .hg3:empty { display: none; }
+  @media (max-width: 600px) {
+    header { padding-right: 96px; }
+    .hgreet { position: static; transform: none; flex: 0 1 auto; min-width: 0; max-width: 46%; font-size: 12px; }
+    header.hasfs .hgreet { margin-left: 40px; max-width: 40%; }
+    .hgreet .hg2 { font-size: 13px; }
+    .hgreet .hg3 { font-size: 11px; }
+    header.greet img { margin: 0 0 0 auto; max-width: 48%; max-height: 44px; }
+  }
   .menu { position: fixed; right: 10px; top: calc(80px + var(--top)); z-index: 40; background: var(--bg);
           border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); min-width: 230px; overflow: hidden; display: none; }
   .menu.open { display: block; }
@@ -370,6 +386,7 @@
 <body>
   <header>
     <button class="hbtn" id="fsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="hgreet" id="hgreet" style="display:none"><div class="hg1" data-i18n="hello"></div><div class="hg2" id="hgName"></div><div class="hg3" id="hgClient"></div></div>
     <img src="logo-pharm-v2.png" alt="Garmoniya Pharm">
     <button class="hbtn" id="langBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id="langCode">RU</span></button>
     <button class="hbtn" id="menuBtn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
@@ -723,7 +740,7 @@ if (tg) {
   try { tg.disableVerticalSwipes(); } catch (e) {}
   if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
     const fs = $('fsBtn');
-    const sync = () => { fs.style.display = tg.isFullscreen ? 'none' : 'grid'; };
+    const sync = () => { fs.style.display = tg.isFullscreen ? 'none' : 'grid'; document.querySelector('header').classList.toggle('hasfs', !tg.isFullscreen); };
     tg.onEvent('fullscreenChanged', sync);
     fs.addEventListener('click', () => { try { tg.requestFullscreen(); } catch (e) {} });
     try { tg.requestFullscreen(); } catch (e) {}
@@ -1534,7 +1551,7 @@ document.addEventListener('click', async e => {
     await api('/api/username', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name }) });
     const u = usersData.users.find(x => x.id === id);
     u.custom = !!name; u.name = name || u.tgName;
-    if (id === me.id) me.name = u.name;
+    if (id === me.id) { me.name = u.name; showGreeting(); }
     toast(t('saved')); haptic('success'); renderUsers();
   } catch (err) { toast(err.message); b.disabled = false; }
 });
@@ -1761,6 +1778,12 @@ function openMyRole() {
 }
 
 // ---------- приветствие при входе: «Здравствуйте», имя, у клиента — контрагент ----------
+function showGreeting() {
+  $('hgName').textContent = me.name || '';
+  $('hgClient').textContent = me.role === 'client' && me.client && me.client.name ? me.client.name : '';
+  $('hgreet').style.display = 'block';
+  document.querySelector('header').classList.add('greet');
+}
 function showHello() {
   const el = document.createElement('div');
   el.className = 'hello';
@@ -1890,7 +1913,7 @@ async function start() {
   $('usersMenuBtn').style.display = me.perms.users ? 'flex' : 'none';
   $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
-  showHello();
+  showGreeting();
   cartReady.then(() => syncHold(true));
   try { await catPhotosReady; await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
