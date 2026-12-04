@@ -339,6 +339,7 @@
     border-radius: 18px; padding: 7px 28px 7px 12px; appearance: none; -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a4360' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 9px center; background-size: 13px; }
+  .fuzzynote { margin: 4px 2px 10px; color: #8a8199; font-size: 13px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -629,9 +630,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -880,12 +881,99 @@ function loadText(v) {
   return `<div class="loadnote ${free ? 'bonus' : ''}"><b>${t(free ? 'bonusLabel' : 'loadLabel')}:</b> ${esc(txt)}</div>`;
 }
 
+
+// ---------- умный поиск: опечатки, латиница/кириллица, неверная раскладка ----------
+const KB_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", KB_RU = 'йцукенгшщзхъфывапролджэячсмитьбюё';
+const KB = {}; for (let i = 0; i < KB_EN.length; i++) { KB[KB_EN[i]] = KB_RU[i]; KB[KB_RU[i]] = KB_EN[i]; }
+const swapLayout = w => [...w].map(c => KB[c] || c).join('');
+const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o',
+  п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'C', ч: 'h', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'iu', я: 'ia',
+  ў: 'u', қ: 'k', ғ: 'g', ҳ: 'h' };
+// «скелет» слова: одинаков для «парацетамол», «paracetamol», «paratsetamol»
+function skel(str) {
+  let r = '';
+  for (const c of norm(str)) r += TR[c] !== undefined ? TR[c] : c;
+  return r.replace(/[‘'ʻ`’]/g, '')
+    .replace(/ph/g, 'f').replace(/th/g, 't').replace(/kh|ch/g, 'h').replace(/zh/g, 'j').replace(/ts|tz/g, 'C')
+    .replace(/qu/g, 'kv').replace(/ck/g, 'k').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/w/g, 'v').replace(/y/g, 'i')
+    .replace(/c(?=[eiC])/g, 'C').replace(/c/g, 'k').replace(/C/g, 'c')
+    .replace(/h/g, 'g')                                  // гидро = hydro, хлор = chlor
+    .replace(/([a-z])\1+/g, '$1')                        // ампициллин = ampicilin
+    .replace(/([^aeiou\W\d])e\b/g, '$1');                // -ine / -ин
+}
+// расстояние Левенштейна с ранним выходом (больше lim — не интересно)
+function lev(a, b, lim) {
+  if (Math.abs(a.length - b.length) > lim) return lim + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i), cur = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > lim) return lim + 1;
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+// насколько слово запроса похоже на начало какого-нибудь слова товара (0 — совпало)
+function fuzzyWord(sw, tokens) {
+  const lim = sw.length >= 7 ? 2 : 1;
+  let best = lim + 1;
+  for (const tk of tokens) {
+    for (let L = sw.length - 1; L <= sw.length + 1; L++) {
+      if (L < 3 || L > tk.length) continue;
+      const d = lev(sw, tk.slice(0, L), lim);
+      if (d < best) { best = d; if (!d) return 0; }
+    }
+  }
+  return best <= lim ? best : -1;
+}
+function indexProduct(p) {
+  p.k = skel(p.s);
+  p.tk = [...new Set(p.k.split(/[^a-z0-9]+/).filter(x => x.length >= 3))];
+}
+let searchFuzzy = false;
+function smartSearch(list, raw) {
+  const words = norm(raw).split(/\s+/).filter(Boolean);
+  searchFuzzy = false;
+  if (!words.length) return list;
+  const qs = words.map(w => { const sw = swapLayout(w); return { w, sw, k: skel(w), ks: skel(sw) }; });
+  const near = q => p => p.s.includes(q.w) || (q.sw !== q.w && q.sw.length >= 3 && p.s.includes(q.sw)) || (q.k.length >= 2 && p.k.includes(q.k)) || (q.ks.length >= 2 && p.k.includes(q.ks));
+  const exact = list.filter(p => words.every(w => p.s.includes(w)));
+  const exactSet = new Set(exact);
+  const close = list.filter(p => !exactSet.has(p) && qs.every(q => near(q)(p)));
+  let res = exact.concat(close);
+  if (res.length < 10) {
+    const have = new Set(res), scored = [];
+    for (const p of list) {
+      if (have.has(p)) continue;
+      let score = 0, ok = true;
+      for (const q of qs) {
+        if (near(q)(p)) continue;
+        let d = -1;
+        for (const k of [q.k, q.ks]) {
+          if (k.length < 4) continue;
+          const x = fuzzyWord(k, p.tk); if (x >= 0 && (d < 0 || x < d)) d = x;
+        }
+        if (d < 0) { ok = false; break; }
+        score += d;
+      }
+      if (ok) scored.push([score, p]);
+    }
+    scored.sort((a, b) => a[0] - b[0] || sortName(a[1].name, b[1].name));
+    if (scored.length) { searchFuzzy = !res.length; res = res.concat(scored.slice(0, 60).map(x => x[1])); }
+  }
+  return res;
+}
+
 function filtered() {
-  const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
   let list = products;
   if (filter === 'promo') list = list.filter(isPromo);
   if (filter === 'cart') list = list.filter(p => p.batches.some(b => inCart(b.k)));
-  if (words.length) list = list.filter(p => words.every(w => p.s.includes(w)));
+  const raw = $('q').value.trim();
+  list = smartSearch(list, raw);
+  if (raw && searchFuzzy) return list;            // похожие — по степени похожести
   const pr = p => p.min > 0 ? p.min : Infinity;   // без цены — в конец
   if (sortMode === 'priceAsc') list = [...list].sort((a, b) => pr(a) - pr(b) || sortName(a.name, b.name));
   if (sortMode === 'priceDesc') list = [...list].sort((a, b) => b.min - a.min || sortName(a.name, b.name));
@@ -894,7 +982,8 @@ function filtered() {
 function renderCatalog() {
   if (!products.length) return;
   const list = filtered();
-  $('catalog').innerHTML = list.length ? list.slice(0, shown).map(prodHtml).join('') : `<div class="empty"><div class="big"></div>${t('notFound')}</div>`;
+  $('catalog').innerHTML = list.length ? (searchFuzzy ? `<div class="note fuzzynote">${t('fuzzyNote')}</div>` : '') + list.slice(0, shown).map(prodHtml).join('')
+    : `<div class="empty"><div class="big"></div>${t('notFound')}</div>`;
   $('more').style.display = list.length > shown ? 'block' : 'none';
   $('more').textContent = t('more', list.length - shown);
 }
@@ -1600,6 +1689,7 @@ function buildCatalog(data, dict) {
     p.batches.sort((a, b) => (a.exp || '').localeCompare(b.exp || ''));
     p.min = Math.min(...p.batches.map(b => b.price)); p.max = Math.max(...p.batches.map(b => b.price));
     p.s = norm([p.name, p.maker, ...p.batches.map(b => b.name)].join(' '));
+    indexProduct(p);
   }
   // строго по алфавиту, как в 1С: цифры → латиница → кириллица
   products.sort((a, b) => sortName(a.name, b.name));
