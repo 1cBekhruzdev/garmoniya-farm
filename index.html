@@ -630,9 +630,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { delOrder: 'Удалить заказ', delOrderQ: n => `Удалить заказ № ${n}? Восстановить его будет нельзя.`, orderDeleted: n => `Заказ № ${n} удалён`, inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { delOrder: 'Буюртмани ўчириш', delOrderQ: n => `№ ${n} буюртма ўчирилсинми? Уни тиклаб бўлмайди.`, orderDeleted: n => `№ ${n} буюртма ўчирилди`, inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { delOrder: 'Buyurtmani o‘chirish', delOrderQ: n => `№ ${n} buyurtma o‘chirilsinmi? Uni tiklab bo‘lmaydi.`, orderDeleted: n => `№ ${n} buyurtma o‘chirildi`, inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -1539,8 +1539,21 @@ async function openOrder(id) {
       ${o.history.map(h => `<div class="hist">${stBadge(h.s)} <span class="pmeta">${fmtDT(h.t)}${h.by ? ' · ' + esc(h.by) : ''}</span>${h.note ? `<div class="pmeta">${esc(h.note)}</div>` : ''}</div>`).join('')}
       ${next}
     </div>
-    <button class="btn sec" id="orepeat">${t('repeatOrder')}</button>`;
+    <button class="btn sec" id="orepeat">${t('repeatOrder')}</button>
+    ${me.perms.manage ? `<button class="btn sec" id="odelete" style="color:var(--red);margin-top:8px">${t('delOrder')}</button>` : ''}`;
   $('oback').onclick = () => renderOrders();
+  if ($('odelete')) $('odelete').onclick = () => {
+    const run = async ok => {
+      if (!ok) return;
+      try {
+        await api('/api/orderdelete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id }) });
+        haptic('success'); toast(t('orderDeleted', o.no));
+        ordersCache = (ordersCache || []).filter(x => x.id !== o.id); renderOrders();   // список KV обновляется с задержкой — убираем сразу
+      } catch (err) { toast(err.message); }
+    };
+    const q = t('delOrderQ', o.no);
+    tg && tg.showConfirm ? tg.showConfirm(q, run) : run(confirm(q));
+  };
   $('orepeat').onclick = () => {
     let n = 0;
     for (const it of o.items) { if (batchById.get(it.key)) { setQty(it.key, inCart(it.key) + it.qty); n++; } }
