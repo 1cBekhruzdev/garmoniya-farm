@@ -1524,7 +1524,9 @@ document.addEventListener('click', async e => {
   box.innerHTML = `<div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input type="search" class="ulq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist ulres"></div>`;
   const inp = box.querySelector('.ulq'); inp.focus();
-  if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`; clients = await api('/api/clients'); box.querySelector('.ulres').innerHTML = ''; }
+  if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`;
+      try { clients = await api('/api/clients'); } catch (err) { box.querySelector('.ulres').innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+      box.querySelector('.ulres').innerHTML = ''; }
   let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => {
     const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
     const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
@@ -1583,7 +1585,9 @@ document.addEventListener('click', async e => {
     box.innerHTML = `<div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" class="ulq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist ulres"></div>`;
     const inp = box.querySelector('.ulq'); inp.focus();
-    if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`; clients = await api('/api/clients'); box.querySelector('.ulres').innerHTML = ''; }
+    if (!clients) { box.querySelector('.ulres').innerHTML = `<div class="note">${t('listLoading')}</div>`;
+      try { clients = await api('/api/clients'); } catch (err) { box.querySelector('.ulres').innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+      box.querySelector('.ulres').innerHTML = ''; }
     let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => {
       const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
       const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
