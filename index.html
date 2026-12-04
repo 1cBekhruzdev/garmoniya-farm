@@ -340,6 +340,26 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a4360' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 9px center; background-size: 13px; }
   .fuzzynote { margin: 4px 2px 10px; color: #8a8199; font-size: 13px; }
+  .hello { position: fixed; inset: 0; z-index: 90; background: #fff; display: flex; align-items: center; justify-content: center; padding: 24px;
+    animation: helloIn .35s ease; transition: opacity .4s ease; }
+  .hello.out { opacity: 0; pointer-events: none; }
+  .hellobox { text-align: center; max-width: 340px; }
+  .hellologo { width: 180px; max-width: 70vw; margin-bottom: 26px; }
+  .hellohi { font-size: 30px; font-weight: 800; color: #1d1530; letter-spacing: -.3px; }
+  .helloname { margin-top: 10px; font-size: 20px; font-weight: 700; color: #2b1f4a; }
+  .helloclient { margin-top: 8px; font-size: 15px; font-weight: 600; color: #8a8199; }
+  @keyframes helloIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .makerbox { display: flex; flex-direction: column; max-height: 86vh; }
+  .makerlist { overflow-y: auto; flex: 1; margin: 10px 0; min-height: 120px; border-top: 1px solid #efecf5; }
+  .mkrow { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid #f3f1f8; font-size: 15px; }
+  .mkrow input { width: 18px; height: 18px; accent-color: #2b1f4a; flex: none; }
+  .mkrow span { flex: 1; }
+  .mkrow small { color: #8a8199; }
+  .makerbtns { display: flex; gap: 8px; }
+  .makerbtns .btn { flex: 1; margin: 0; }
+  .namefields { display: flex; gap: 6px; margin-top: 6px; }
+  .namefields input { flex: 1; min-width: 0; border: 1px solid #e4e0ee; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; }
+  .namebtns { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -375,6 +395,7 @@
         <div class="chips" id="chips">
           <button class="chip on" data-f="all" data-i18n="chipAll"></button>
           <button class="chip" data-f="promo" data-i18n="chipPromo"></button>
+          <button class="chip" id="makerChip" data-maker="1"><span data-i18n="chipMaker"></span><span id="makerCnt"></span></button>
           <select class="sortsel" id="sortSel">
             <option value="name" data-i18n="sortName"></option>
             <option value="priceAsc" data-i18n="sortPriceAsc"></option>
@@ -630,9 +651,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { delOrder: 'Удалить заказ', delOrderQ: n => `Удалить заказ № ${n}? Восстановить его будет нельзя.`, orderDeleted: n => `Заказ № ${n} удалён`, inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { delOrder: 'Буюртмани ўчириш', delOrderQ: n => `№ ${n} буюртма ўчирилсинми? Уни тиклаб бўлмайди.`, orderDeleted: n => `№ ${n} буюртма ўчирилди`, inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { delOrder: 'Buyurtmani o‘chirish', delOrderQ: n => `№ ${n} buyurtma o‘chirilsinmi? Uni tiklab bo‘lmaydi.`, orderDeleted: n => `№ ${n} buyurtma o‘chirildi`, inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { hello: 'Здравствуйте', chipMaker: 'Производитель', makerPh: 'Поиск производителя', makerReset: 'Сбросить', makerShow: n => `Показать (${n})`, makerShowAll: 'Показать все', editName: 'Изменить имя', firstName: 'Имя', lastName: 'Фамилия', save: 'Сохранить', nameReset: 'Вернуть имя из Telegram', nameEmpty: 'Введите имя', delOrder: 'Удалить заказ', delOrderQ: n => `Удалить заказ № ${n}? Восстановить его будет нельзя.`, orderDeleted: n => `Заказ № ${n} удалён`, inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { hello: 'Ассалому алайкум', chipMaker: 'Ишлаб чиқарувчи', makerPh: 'Ишлаб чиқарувчини қидириш', makerReset: 'Тозалаш', makerShow: n => `Кўрсатиш (${n})`, makerShowAll: 'Ҳаммасини кўрсатиш', editName: 'Исмни ўзгартириш', firstName: 'Исм', lastName: 'Фамилия', save: 'Сақлаш', nameReset: "Telegram'даги исмни қайтариш", nameEmpty: 'Исмни киритинг', delOrder: 'Буюртмани ўчириш', delOrderQ: n => `№ ${n} буюртма ўчирилсинми? Уни тиклаб бўлмайди.`, orderDeleted: n => `№ ${n} буюртма ўчирилди`, inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { hello: 'Assalomu alaykum', chipMaker: 'Ishlab chiqaruvchi', makerPh: 'Ishlab chiqaruvchini qidirish', makerReset: 'Tozalash', makerShow: n => `Ko‘rsatish (${n})`, makerShowAll: 'Hammasini ko‘rsatish', editName: 'Ismni o‘zgartirish', firstName: 'Ism', lastName: 'Familiya', save: 'Saqlash', nameReset: 'Telegram’dagi ismni qaytarish', nameEmpty: 'Ismni kiriting', delOrder: 'Buyurtmani o‘chirish', delOrderQ: n => `№ ${n} buyurtma o‘chirilsinmi? Uni tiklab bo‘lmaydi.`, orderDeleted: n => `№ ${n} buyurtma o‘chirildi`, inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -1009,6 +1030,7 @@ function filtered() {
   let list = products;
   if (filter === 'promo') list = list.filter(isPromo);
   if (filter === 'cart') list = list.filter(p => p.batches.some(b => inCart(b.k)));
+  if (makerSel.size) list = list.filter(p => makerSel.has(p.maker));
   const raw = $('q').value.trim();
   list = smartSearch(list, raw);
   if (raw && searchFuzzy) return list;            // похожие — по степени похожести
@@ -1045,10 +1067,53 @@ $('sortSel').addEventListener('change', e => {
 });
 $('chips').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.maker) { openMakers(); haptic(); return; }
   filter = c.dataset.f; shown = PAGE;
-  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+  $('chips').querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === c));
   renderCatalog(); haptic();
 });
+// выбранные производители (несколько); запоминаются на телефоне
+let makerSel = new Set();
+try { makerSel = new Set(JSON.parse(localStorage.getItem('makers') || '[]')); } catch (e) {}
+function updateMakerChip() {
+  $('makerChip').classList.toggle('on', makerSel.size > 0);
+  $('makerCnt').textContent = makerSel.size ? ` · ${makerSel.size}` : '';
+}
+function saveMakers() { try { localStorage.setItem('makers', JSON.stringify([...makerSel])); } catch (e) {} }
+function openMakers() {
+  let ov = $('makerSheet');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'makerSheet'; ov.className = 'sheet'; document.body.appendChild(ov); }
+  const cnt = new Map();
+  for (const p of products) if (p.maker) cnt.set(p.maker, (cnt.get(p.maker) || 0) + 1);
+  const all = [...cnt.keys()].sort(sortName);
+  const draft = new Set(makerSel);
+  ov.innerHTML = `<div class="sheetbox makerbox"><div class="pname">${t('chipMaker')}</div>
+    <div class="search" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="mkq" placeholder="${esc(t('makerPh'))}" autocomplete="off"></div>
+    <div class="makerlist" id="mklist"></div>
+    <div class="makerbtns"><button class="btn sec" id="mkReset">${t('makerReset')}</button><button class="btn" id="mkDone"></button></div></div>`;
+  const list = $('mklist'), done = $('mkDone');
+  const label = () => { done.textContent = draft.size ? t('makerShow', draft.size) : t('makerShowAll'); };
+  const draw = () => {
+    const w = norm($('mkq').value.trim());
+    const shownM = all.filter(m => !w || norm(m).includes(w) || skel(m).includes(skel(w)));
+    // выбранные — сверху
+    shownM.sort((a, b) => (draft.has(b) - draft.has(a)) || sortName(a, b));
+    list.innerHTML = shownM.slice(0, 300).map(m => `<label class="mkrow"><input type="checkbox" value="${esc(m)}" ${draft.has(m) ? 'checked' : ''}>
+      <span>${esc(m)}</span><small>${cnt.get(m)}</small></label>`).join('') || `<div class="note">${t('nothing')}</div>`;
+  };
+  list.addEventListener('change', e => { const cb = e.target; cb.checked ? draft.add(cb.value) : draft.delete(cb.value); label(); });
+  $('mkq').addEventListener('input', draw);
+  $('mkReset').onclick = () => { draft.clear(); draw(); label(); };
+  const close = apply => {
+    if (apply) { makerSel = draft; saveMakers(); updateMakerChip(); shown = PAGE; renderCatalog(); }
+    ov.classList.remove('open');
+  };
+  done.onclick = () => close(true);
+  ov.onclick = e => { if (e.target === ov) close(false); };
+  draw(); label(); ov.classList.add('open');
+}
+updateMakerChip();
 
 // клики в каталоге и корзине
 document.addEventListener('click', e => {
@@ -1398,7 +1463,10 @@ async function renderUsers(force) {
     const locked = lead ? (u.role === 'admin' && !me.perms.top && !me.perms.owner) : !canSet(u.role);
     const isMe = u.id === me.id;
     return `<div class="urow" data-uid="${u.id}">
-      <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}</div>
+      <div class="uinfo"><div class="pname">${esc(u.name || '—')}${isMe ? ` <small class="exp">(${t('you')})</small>` : ''}
+          ${lead || isMe || canSet(u.role) ? `<button class="mini-link" data-uname="${u.id}">${t('editName')}</button>` : ''}</div>
+        ${u.custom && u.tgName ? `<div class="pmeta">Telegram: ${esc(u.tgName)}</div>` : ''}
+        <div class="unamebox" id="unb-${u.id}"></div>
         <div class="pmeta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)}${u.phone ? ' · ' + esc(u.phone) : ''}${u.access ? '' : ` · <span class="late">${t('noAccessBadge')}</span>`}</div>
         ${u.role === 'client' && !isMe ? `<div class="pmeta">${u.access ? `<button class="mini-link red" data-decl="${u.id}">${t('closeAccess')}</button>` : `<button class="mini-link" data-appr="${u.id}">${t('openAccess')}</button>`}</div>` : ''}
         ${MGR_SCOPE && lead && u.role === 'manager' ? (u.mgr = u.mgr || { clients: [], orgs: [] }, `<div class="mgrbox">
@@ -1444,6 +1512,31 @@ document.addEventListener('click', async e => {
     const res = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
     box.querySelector('.ulres').innerHTML = res.map(c => `<button class="pick" data-mgrpick="${id}" data-k="${c[0]}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('');
   }, 200); });
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-uname]'); if (!b) return;
+  const id = b.dataset.uname, u = usersData.users.find(x => x.id === id), box = $('unb-' + id);
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  const parts = (u.custom ? u.name : '').split(' ');
+  box.innerHTML = `<div class="namefields"><input class="nmf" placeholder="${esc(t('firstName'))}" value="${esc(parts[0] || '')}">
+      <input class="nml" placeholder="${esc(t('lastName'))}" value="${esc(parts.slice(1).join(' '))}"></div>
+    <div class="namebtns"><button class="ostbtn ost-accepted" data-unsave="${id}">${t('save')}</button>
+      ${u.custom ? `<button class="mini-link red" data-unreset="${id}">${t('nameReset')}</button>` : ''}</div>`;
+  box.querySelector('.nmf').focus();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-unsave], [data-unreset]'); if (!b) return;
+  const id = b.dataset.unsave || b.dataset.unreset, box = $('unb-' + id);
+  const name = b.dataset.unsave ? [box.querySelector('.nmf').value, box.querySelector('.nml').value].map(x => x.trim()).filter(Boolean).join(' ') : '';
+  if (b.dataset.unsave && !name) { toast(t('nameEmpty')); return; }
+  b.disabled = true;
+  try {
+    await api('/api/username', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name }) });
+    const u = usersData.users.find(x => x.id === id);
+    u.custom = !!name; u.name = name || u.tgName;
+    if (id === me.id) me.name = u.name;
+    toast(t('saved')); haptic('success'); renderUsers();
+  } catch (err) { toast(err.message); b.disabled = false; }
 });
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-appr], [data-decl]'); if (!a) return;
@@ -1667,6 +1760,20 @@ function openMyRole() {
   });
 }
 
+// ---------- приветствие при входе: «Здравствуйте», имя, у клиента — контрагент ----------
+function showHello() {
+  const el = document.createElement('div');
+  el.className = 'hello';
+  el.innerHTML = `<div class="hellobox"><img src="logo-pharm-v2.png" alt="" class="hellologo">
+    <div class="hellohi">${t('hello')}</div>
+    ${me.name ? `<div class="helloname">${esc(me.name)}</div>` : ''}
+    ${me.role === 'client' && me.client && me.client.name ? `<div class="helloclient">${esc(me.client.name)}</div>` : ''}</div>`;
+  document.body.appendChild(el);
+  const hide = () => { el.classList.add('out'); setTimeout(() => el.remove(), 450); };
+  el.onclick = hide;
+  setTimeout(hide, 2200);
+}
+
 // ---------- загрузка каталога ----------
 function updateStatus() {
   if (lastStatusTime) { $('status').textContent = ''; $('status').style.display = 'none'; }
@@ -1783,6 +1890,7 @@ async function start() {
   $('usersMenuBtn').style.display = me.perms.users ? 'flex' : 'none';
   $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
+  showHello();
   cartReady.then(() => syncHold(true));
   try { await catPhotosReady; await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
