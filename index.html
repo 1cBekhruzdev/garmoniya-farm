@@ -613,14 +613,14 @@ const I18N_AUTH = {
 };
 for (const l in I18N_AUTH) Object.assign(I18N[l], I18N_AUTH[l]);
 const I18N_LOAD = {
-  ru: { loadBadge: 'НАГРУЗКА', bonusBadge: 'БОНУС', loadSum: v => `нагрузка на сумму ${v}`, loadPct: v => `нагрузка ${v}%`, freeN: (a, b) => `${a}+${b} бесплатно` },
-  uzc: { loadBadge: 'ЮКЛАМА', bonusBadge: 'БОНУС', loadSum: v => `${v} суммага юклама`, loadPct: v => `юклама ${v}%`, freeN: (a, b) => `${a}+${b} бепул` },
-  uz: { loadBadge: 'YUKLAMA', bonusBadge: 'BONUS', loadSum: v => `${v} summaga yuklama`, loadPct: v => `yuklama ${v}%`, freeN: (a, b) => `${a}+${b} bepul` },
+  ru: { loadBadge: 'АССОРТИМЕНТ', bonusBadge: 'БОНУС', loadSum: v => `ассортимент на сумму ${v}`, loadPct: v => `ассортимент ${v}%`, freeN: (a, b) => `${a}+${b} бесплатно` },
+  uzc: { loadBadge: 'АССОРТИМЕНТ', bonusBadge: 'БОНУС', loadSum: v => `${v} суммага ассортимент`, loadPct: v => `ассортимент ${v}%`, freeN: (a, b) => `${a}+${b} бепул` },
+  uz: { loadBadge: 'ASSORTIMENT', bonusBadge: 'BONUS', loadSum: v => `${v} summaga assortiment`, loadPct: v => `assortiment ${v}%`, freeN: (a, b) => `${a}+${b} bepul` },
 };
 for (const l in I18N_LOAD) Object.assign(I18N[l], I18N_LOAD[l]);
-Object.assign(I18N.ru, { loadLabel: 'Нагрузка', bonusLabel: 'Бонус' });
-Object.assign(I18N.uzc, { loadLabel: 'Юклама', bonusLabel: 'Бонус' });
-Object.assign(I18N.uz, { loadLabel: 'Yuklama', bonusLabel: 'Bonus' });
+Object.assign(I18N.ru, { loadLabel: 'Ассортимент', bonusLabel: 'Бонус' });
+Object.assign(I18N.uzc, { loadLabel: 'Ассортимент', bonusLabel: 'Бонус' });
+Object.assign(I18N.uz, { loadLabel: 'Assortiment', bonusLabel: 'Bonus' });
 const I18N_MGR = {
   ru: { mgrOrgs: 'Склады (организации)', mgrClients: 'Контрагенты менеджера', addMgrClient: '+ Добавить контрагента', orderFor: 'Контрагент для заказа',
     pickOrderClient: 'Выберите контрагента', noMgrClients: 'К вам ещё не прикреплены контрагенты — обратитесь к администратору', saved: 'Сохранено' },
@@ -630,9 +630,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -770,12 +770,43 @@ function saveCart() {
       if (oldN > parts.length) cloud.removeItems(Array.from({ length: oldN - parts.length }, (_, i) => 'cart2_' + (parts.length + i)));
     });
   }, 400);
+  syncHold();
 }
 const inCart = k => (cart[k] ? cart[k].q : 0);
+// бронь: сколько этой партии лежит в корзинах и неотгруженных заказах других пользователей
+let held = {};
+const heldBy = k => held[k] || 0;
+// бронь своей корзины уходит на сервер — остаток сразу уменьшается у всех
+let holdTimer, holdSent = '';
+function syncHold(force) {
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => {
+    if (!me || !me.authorized) return;
+    const items = {}; for (const k in cart) items[k] = cart[k].q;
+    const body = JSON.stringify({ items });
+    if (!force && body === holdSent) return;
+    holdSent = body;
+    api('/api/hold', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => { holdSent = ''; });
+  }, force ? 0 : 700);
+}
+// раз в 30 с подтягиваем чужие брони, пока приложение открыто
+async function refreshHeld() {
+  if (!me || !me.perms || !me.perms.stock || document.hidden || !catalogLoaded) return;
+  try {
+    const r = await api('/api/held');
+    const nh = r.held || {};
+    if (JSON.stringify(nh) === JSON.stringify(held)) return;
+    held = nh;
+    const a = document.activeElement;
+    if ($('p-catalog').classList.contains('active') && !(a && a.closest && a.closest('#catalog'))) renderCatalog();
+  } catch (e) {}
+}
+setInterval(refreshHeld, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshHeld(); syncHold(true); } });
 function setQty(k, q) {
   const b = batchById.get(k);
   let max = 99999;
-  if (b && b.qty) max = b.qty[0] + b.qty[1];
+  if (b && b.qty) max = Math.max(0, b.qty[0] + b.qty[1] - heldBy(k));
   q = Math.max(0, Math.min(Math.floor(q) || 0, max));
   if (!q) delete cart[k];
   else if (b) cart[k] = { q, name: b.name, price: b.price, code: b.code, series: b.series, exp: b.exp, maker: b.p.maker };
@@ -798,14 +829,16 @@ function visibleOrgIdx() {
 }
 function qtyHtml(b) {
   if (!b.qty) return '';                         // клиентам количества не приходят вовсе
-  const tot = b.qty[0] + b.qty[1];
-  const rsv = b.qty[2] ? ` · <span class="rsv">${t('reserved')}: ${fmt.format(b.qty[2])}</span>` : '';
+  const busy = heldBy(b.k) + inCart(b.k);        // в корзинах (у всех) — уже не свободно
+  const tot = Math.max(0, b.qty[0] + b.qty[1] - busy);
+  const rsv = (busy ? ` · <span class="rsv">${t('inCarts')}: ${fmt.format(busy)}</span>` : '')
+    + (b.qty[2] ? ` · <span class="rsv">${t('reserved')}: ${fmt.format(b.qty[2])}</span>` : '');
   if (Array.isArray(me.mgrOrgs)) {               // менеджер: всегда общее количество + разбивка по выбранным руководством организациям
     const idx = visibleOrgIdx();
     const parts = idx.map(i => ` · ${esc(orgName(i))}: <b>${fmt.format(b.qty[i])}</b>`).join('');
     return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b>${parts}${rsv}</div>`;
   }
-  if (me.perms.orgs) return `<div class="qty">${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b>${rsv}</div>`;
+  if (me.perms.orgs) return `<div class="qty">${busy ? `${t('inStock')}: <b>${fmt.format(tot)}</b> · ` : ''}${esc(orgName(0))}: <b>${fmt.format(b.qty[0])}</b> · ${esc(orgName(1))}: <b>${fmt.format(b.qty[1])}</b>${rsv}</div>`;
   return `<div class="qty">${t('inStock')}: <b>${fmt.format(tot)}</b>${rsv}</div>`;
 }
 function control(k) {
@@ -1162,8 +1195,7 @@ const ACT_DEFAULT_ACC = ['1a93553f-981c-11ea-b961-94b86da523e0', '80508d6d-16aa-
 const ACT_DEFAULT_NAMES = { '1a93553f-981c-11ea-b961-94b86da523e0': '4010 Счета к получению от покупателей',
   '80508d6d-16aa-11eb-93c5-fcaa14ca9d1b': '6310 Авансы полученные от покупателей', 'fe1b8ad7-4458-11ed-90ef-d85ed3ae8731': '8010 Авансы полученные от покупателей запас' };
 let clients = null, actClient = null, lastAct = null;
-const ACC_LISTS = ['4010,6310,8010,4011,6311,8011', '4010, 6310, 8010', '4011, 6311, 8011', '4012, 6312',
-  '6010, 4310, 4320', '6011, 4311', '6012, 4312', '6910', '2990', '007', '008'];
+const ACC_LISTS = ['4010,6310,8010,4011,6311,8011', '4010, 6310, 8010', '4011, 6311, 8011'];
 let actAccList = '4010, 6310, 8010';
 let actAccounts = ACT_DEFAULT_ACC.map(k => [k, ACT_DEFAULT_NAMES[k]]), actSel = new Set(ACT_DEFAULT_ACC), actDogs = [];
 const isoDate = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -1671,6 +1703,7 @@ async function loadCatalog() {
   try { localStorage.removeItem('dict2'); localStorage.removeItem('gv2'); } catch (e) {}
 }
 function buildCatalog(data, dict) {
+  held = data.held || {};
   photos = data.photos || {};
   hiddenPhotos = new Set(data.hiddenPhotos || []);
   const loads = data.loads || {};
@@ -1731,12 +1764,13 @@ async function start() {
     $('catalog').innerHTML = `<div class="empty"><div class="big"></div>${t('openViaBot')}</div>`;
     return;
   }
-  loadCart().then(c => { cart = c || {}; updateBadge(); });
+  const cartReady = loadCart().then(c => { cart = c || {}; updateBadge(); });
   try { me = await api('/api/me'); }
   catch (e) { report('me', e.message); showError(t('loginFail'), e.message); return; }
   $('usersMenuBtn').style.display = me.perms.users ? 'flex' : 'none';
   $('myRoleBtn').style.display = me.perms.owner ? 'flex' : 'none';
   if (!me.authorized) { showAuth(); return; }
+  cartReady.then(() => syncHold(true));
   try { await catPhotosReady; await loadCatalog(); }
   catch (e) { report('catalog', e.message); showError(t('catFail'), e.message + '. ' + t('checkNet')); }
 }
