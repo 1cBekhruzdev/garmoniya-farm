@@ -931,6 +931,7 @@ function fuzzyWord(sw, tokens) {
 }
 function indexProduct(p) {
   p.k = skel(p.s);
+  p.k2 = ' ' + p.k.replace(/[^a-z0-9 ]+/g, '');     // «но-шпа» = «ношпа»
   p.tk = [...new Set(p.k.split(/[^a-z0-9]+/).filter(x => x.length >= 3))];
 }
 let searchFuzzy = false;
@@ -938,13 +939,16 @@ function smartSearch(list, raw) {
   const words = norm(raw).split(/\s+/).filter(Boolean);
   searchFuzzy = false;
   if (!words.length) return list;
-  const qs = words.map(w => { const sw = swapLayout(w); return { w, sw, k: skel(w), ks: skel(sw) }; });
-  const near = q => p => p.s.includes(q.w) || (q.sw !== q.w && q.sw.length >= 3 && p.s.includes(q.sw)) || (q.k.length >= 2 && p.k.includes(q.k)) || (q.ks.length >= 2 && p.k.includes(q.ks));
+  const qs = words.map(w => { const sw = swapLayout(w); const k = skel(w).replace(/[^a-z0-9]+/g, ''), ks = skel(sw).replace(/[^a-z0-9]+/g, '');
+    return { w, sw, k, ks, kk: k.length < 3 ? ' ' + k : k, kks: ks.length < 3 ? ' ' + ks : ks }; });
+  // короткие кусочки (1–2 буквы) — только с начала слова, иначе совпадает всё подряд
+  const near = q => p => p.s.includes(q.w) || (q.sw !== q.w && q.sw.length >= 3 && p.s.includes(q.sw))
+    || (q.k && p.k2.includes(q.kk)) || (q.ks && q.sw !== q.w && p.k2.includes(q.kks));
   const exact = list.filter(p => words.every(w => p.s.includes(w)));
   const exactSet = new Set(exact);
   const close = list.filter(p => !exactSet.has(p) && qs.every(q => near(q)(p)));
   let res = exact.concat(close);
-  if (res.length < 10) {
+  if (!res.length) {                                   // ничего не нашли — ищем с опечатками
     const have = new Set(res), scored = [];
     for (const p of list) {
       if (have.has(p)) continue;
@@ -962,7 +966,7 @@ function smartSearch(list, raw) {
       if (ok) scored.push([score, p]);
     }
     scored.sort((a, b) => a[0] - b[0] || sortName(a[1].name, b[1].name));
-    if (scored.length) { searchFuzzy = !res.length; res = res.concat(scored.slice(0, 60).map(x => x[1])); }
+    searchFuzzy = scored.length > 0; res = scored.slice(0, 60).map(x => x[1]);
   }
   return res;
 }
