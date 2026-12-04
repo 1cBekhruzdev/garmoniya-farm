@@ -1331,7 +1331,7 @@ function renderAct(d) {
       </table></div>
       <div class="kv"><span>${t('debtNowL')}</span><b>${money(d.debtNow)}</b></div></div>`;
   }
-  h += `<button class="btn sec" id="actXls">${t('actXls')}</button><div class="note">${t('actNote2')}</div>`;
+  h += `<button class="btn sec" id="actXls">${t('actXls')}</button>`;
   $('actResult').innerHTML = h;
   $('actXls').onclick = () => {
     const aoa = [[t('xActTitle')], [t('period') + ': ' + dmy(d.from) + ' — ' + dmy(d.to)], [t('org') + ': ' + orgTxt], [t('client') + ': ' + (d.client.name || '')]];
