@@ -956,6 +956,7 @@ function smartSearch(list, raw) {
       for (const q of qs) {
         if (near(q)(p)) continue;
         let d = -1;
+        if (/\d/.test(q.w)) { ok = false; break; }      // цифры (дозировки) — только точно
         for (const k of [q.k, q.ks]) {
           if (k.length < 4) continue;
           const x = fuzzyWord(k, p.tk); if (x >= 0 && (d < 0 || x < d)) d = x;
