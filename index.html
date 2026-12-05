@@ -377,6 +377,12 @@
   .namefields { display: flex; gap: 6px; margin-top: 6px; }
   .namefields input { flex: 1; min-width: 0; border: 1px solid #e4e0ee; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; }
   .namebtns { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .ohead { margin-top: 12px; border: 1px solid #ece9f3; border-radius: 12px; padding: 10px 12px; background: #fbfaff; }
+  .hrow { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid #f0edf6; font-size: 14px; align-items: baseline; }
+  .ohead .pname + .hrow { border-top: none; }
+  .hrow > span { flex: 0 0 120px; color: #8a8199; }
+  .hrow > div { flex: 1; min-width: 0; }
+  .hrow select { width: 100%; border: 1px solid #e4e0ee; border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 14px; background: #fff; }
   .viewer { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; }
   .viewer.open { display: flex; }
   .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
@@ -669,9 +675,9 @@ const I18N_MGR = {
     pickOrderClient: 'Kontragentni tanlang', noMgrClients: 'Sizga hali kontragentlar biriktirilmagan — administratorga murojaat qiling', saved: 'Saqlandi' },
 };
 for (const l in I18N_MGR) Object.assign(I18N[l], I18N_MGR[l]);
-Object.assign(I18N.ru, { hello: 'Здравствуйте', chipMaker: 'Производитель', makerPh: 'Поиск производителя', makerReset: 'Сбросить', makerShow: n => `Показать (${n})`, makerShowAll: 'Показать все', editName: 'Изменить имя', firstName: 'Имя', lastName: 'Фамилия', save: 'Сохранить', nameReset: 'Вернуть имя из Telegram', nameEmpty: 'Введите имя', delOrder: 'Удалить заказ', delOrderQ: n => `Удалить заказ № ${n}? Восстановить его будет нельзя.`, orderDeleted: n => `Заказ № ${n} удалён`, inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
-Object.assign(I18N.uzc, { hello: 'Ассалому алайкум', chipMaker: 'Ишлаб чиқарувчи', makerPh: 'Ишлаб чиқарувчини қидириш', makerReset: 'Тозалаш', makerShow: n => `Кўрсатиш (${n})`, makerShowAll: 'Ҳаммасини кўрсатиш', editName: 'Исмни ўзгартириш', firstName: 'Исм', lastName: 'Фамилия', save: 'Сақлаш', nameReset: "Telegram'даги исмни қайтариш", nameEmpty: 'Исмни киритинг', delOrder: 'Буюртмани ўчириш', delOrderQ: n => `№ ${n} буюртма ўчирилсинми? Уни тиклаб бўлмайди.`, orderDeleted: n => `№ ${n} буюртма ўчирилди`, inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
-Object.assign(I18N.uz, { hello: 'Assalomu alaykum', chipMaker: 'Ishlab chiqaruvchi', makerPh: 'Ishlab chiqaruvchini qidirish', makerReset: 'Tozalash', makerShow: n => `Ko‘rsatish (${n})`, makerShowAll: 'Hammasini ko‘rsatish', editName: 'Ismni o‘zgartirish', firstName: 'Ism', lastName: 'Familiya', save: 'Saqlash', nameReset: 'Telegram’dagi ismni qaytarish', nameEmpty: 'Ismni kiriting', delOrder: 'Buyurtmani o‘chirish', delOrderQ: n => `№ ${n} buyurtma o‘chirilsinmi? Uni tiklab bo‘lmaydi.`, orderDeleted: n => `№ ${n} buyurtma o‘chirildi`, inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
+Object.assign(I18N.ru, { hTitle: 'Шапка заказа', hDate: 'Дата', hClient: 'Контрагент', hPrice: 'Тип цен', hPay: 'Форма оплаты', payTransfer: 'Перечисление', payCash: 'Наличные', hBranch: 'Подразделение', hResp: 'Ответственный', hStatus: 'Статус', hPick: 'Выбрать', hNotLinked: 'не привязан — обратитесь к менеджеру', hello: 'Здравствуйте', chipMaker: 'Производитель', makerPh: 'Поиск производителя', makerReset: 'Сбросить', makerShow: n => `Показать (${n})`, makerShowAll: 'Показать все', editName: 'Изменить имя', firstName: 'Имя', lastName: 'Фамилия', save: 'Сохранить', nameReset: 'Вернуть имя из Telegram', nameEmpty: 'Введите имя', delOrder: 'Удалить заказ', delOrderQ: n => `Удалить заказ № ${n}? Восстановить его будет нельзя.`, orderDeleted: n => `Заказ № ${n} удалён`, inCarts: 'в корзинах', fuzzyNote: 'Точных совпадений нет — показаны похожие товары', sortName: 'По названию', sortPriceAsc: 'Сначала дешевле', sortPriceDesc: 'Сначала дороже', mgrOrgs: 'Остатки по организациям (выбирает руководство)', myRole: 'Моя роль', myRoleHint: 'Вы владелец: можете выбрать любую роль и вернуться обратно в любой момент.', close: 'Закрыть' });
+Object.assign(I18N.uzc, { hTitle: 'Буюртма сарлавҳаси', hDate: 'Сана', hClient: 'Контрагент', hPrice: 'Нарх тури', hPay: 'Тўлов шакли', payTransfer: 'Пул ўтказиш', payCash: 'Нақд', hBranch: 'Бўлинма', hResp: 'Масъул', hStatus: 'Ҳолат', hPick: 'Танлаш', hNotLinked: 'боғланмаган — менежерга мурожаат қилинг', hello: 'Ассалому алайкум', chipMaker: 'Ишлаб чиқарувчи', makerPh: 'Ишлаб чиқарувчини қидириш', makerReset: 'Тозалаш', makerShow: n => `Кўрсатиш (${n})`, makerShowAll: 'Ҳаммасини кўрсатиш', editName: 'Исмни ўзгартириш', firstName: 'Исм', lastName: 'Фамилия', save: 'Сақлаш', nameReset: "Telegram'даги исмни қайтариш", nameEmpty: 'Исмни киритинг', delOrder: 'Буюртмани ўчириш', delOrderQ: n => `№ ${n} буюртма ўчирилсинми? Уни тиклаб бўлмайди.`, orderDeleted: n => `№ ${n} буюртма ўчирилди`, inCarts: 'саватларда', fuzzyNote: 'Аниқ мос келмади — ўхшаш товарлар кўрсатилди', sortName: 'Номи бўйича', sortPriceAsc: 'Аввал арзонроқ', sortPriceDesc: 'Аввал қимматроқ', mgrOrgs: 'Ташкилотлар бўйича қолдиқлар (раҳбарият танлайди)', myRole: 'Менинг ролим', myRoleHint: 'Сиз эгасиз: исталган ролни танлаб, истаган пайт қайтишингиз мумкин.', close: 'Ёпиш' });
+Object.assign(I18N.uz, { hTitle: 'Buyurtma sarlavhasi', hDate: 'Sana', hClient: 'Kontragent', hPrice: 'Narx turi', hPay: 'To‘lov shakli', payTransfer: 'Pul o‘tkazish', payCash: 'Naqd', hBranch: 'Bo‘linma', hResp: 'Mas’ul', hStatus: 'Holat', hPick: 'Tanlash', hNotLinked: 'bog‘lanmagan — menejerga murojaat qiling', hello: 'Assalomu alaykum', chipMaker: 'Ishlab chiqaruvchi', makerPh: 'Ishlab chiqaruvchini qidirish', makerReset: 'Tozalash', makerShow: n => `Ko‘rsatish (${n})`, makerShowAll: 'Hammasini ko‘rsatish', editName: 'Ismni o‘zgartirish', firstName: 'Ism', lastName: 'Familiya', save: 'Saqlash', nameReset: 'Telegram’dagi ismni qaytarish', nameEmpty: 'Ismni kiriting', delOrder: 'Buyurtmani o‘chirish', delOrderQ: n => `№ ${n} buyurtma o‘chirilsinmi? Uni tiklab bo‘lmaydi.`, orderDeleted: n => `№ ${n} buyurtma o‘chirildi`, inCarts: 'savatlarda', fuzzyNote: 'Aniq mos kelmadi — o‘xshash tovarlar ko‘rsatildi', sortName: 'Nomi bo‘yicha', sortPriceAsc: 'Avval arzonroq', sortPriceDesc: 'Avval qimmatroq', mgrOrgs: 'Tashkilotlar bo‘yicha qoldiqlar (rahbariyat tanlaydi)', myRole: 'Mening rolim', myRoleHint: 'Siz egasiz: istalgan rolni tanlab, istagan payt qaytishingiz mumkin.', close: 'Yopish' });
 const LANG_CODES = { ru: 'RU', uzc: 'ЎЗ', uz: 'UZ' };
 let lang = (() => {
   try { const s = localStorage.getItem('lang'); if (I18N[s]) return s; } catch (e) {}
@@ -1188,12 +1194,13 @@ function renderCart() {
   }).join('');
   $('cartFooter').innerHTML = `<div class="card">
       <div class="total"><span>${t('total', rows.length)}</span><strong>${money(total)}</strong></div>
-      ${me.mgr && me.mgr.clients.length ? `<label class="field" style="margin-top:10px">${t('orderFor')}<select id="orderClient"><option value="">${t('pickOrderClient')}</option>${((me.mgr || {}).clients || []).map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select></label>` : ''}
+      ${orderHeadHtml()}
       <textarea id="comment" placeholder="${esc(t('commentPh'))}"></textarea>
       <button class="btn" id="sendBtn">${t('send')}</button>
       <button class="btn sec" id="xlsBtn">${t('preorder')}</button>
     </div>
     <button class="linkbtn" id="clearBtn">${t('clearCart')}</button>`;
+  bindOrderHead();
   $('sendBtn').onclick = sendOrder;
   $('xlsBtn').onclick = exportPreorder;
   $('clearBtn').onclick = () => {
@@ -1201,13 +1208,63 @@ function renderCart() {
     tg && tg.showConfirm ? tg.showConfirm(t('clearQ'), ok) : ok(confirm(t('clearQ')));
   };
 }
+// ---------- шапка заказа как в 1С: дата, контрагент, тип цен, форма оплаты, подразделение, ответственный, статус ----------
+let headPay = 'Перечисление';
+try { headPay = localStorage.getItem('headPay') || 'Перечисление'; } catch (e) {}
+let headClient = null;                         // {key, name} — выбранный сотрудником контрагент
+try { headClient = JSON.parse(localStorage.getItem('headClient') || 'null'); } catch (e) {}
+const headMgrList = () => !!(me.mgr && me.mgr.clients && me.mgr.clients.length);
+const headIsClient = () => me.role === 'client' && !me.perms.owner;
+const headNeedsClient = () => !headIsClient();
+const headClientKey = () => headMgrList() ? (($('orderClient') || {}).value || '') : headIsClient() ? '' : (headClient ? headClient.key : '');
+function orderHeadHtml() {
+  const row = (k, v) => `<div class="hrow"><span>${t(k)}</span><div>${v}</div></div>`;
+  let cl;
+  if (headMgrList()) cl = `<select id="orderClient"><option value="">${t('pickOrderClient')}</option>${me.mgr.clients.map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</select>`;
+  else if (headIsClient()) cl = me.client && me.client.name ? `<b>${esc(me.client.name)}</b>` : `<span class="late">${t('hNotLinked')}</span>`;
+  else cl = `<b id="hClientName">${headClient ? esc(headClient.name) : `<span class="late">${t('pickOrderClient')}</span>`}</b>
+      <button class="mini-link" id="hClientPick">${t(headClient ? 'change' : 'hPick')}</button><div class="ulinkbox" id="hClientBox"></div>`;
+  return `<div class="ohead"><div class="pname" style="font-size:15px">${t('hTitle')}</div>
+    ${row('hDate', new Date().toLocaleDateString('ru-RU'))}
+    ${row('hClient', cl)}
+    ${row('hPrice', '100%')}
+    ${row('hPay', `<select id="hPay"><option value="Перечисление" ${headPay === 'Перечисление' ? 'selected' : ''}>${t('payTransfer')}</option><option value="Наличные" ${headPay === 'Наличные' ? 'selected' : ''}>${t('payCash')}</option></select>`)}
+    ${row('hBranch', 'Garmoniya Samarqand')}
+    ${row('hResp', esc(me.name || ''))}
+    ${row('hStatus', t('st_new'))}</div>`;
+}
+function bindOrderHead() {
+  if ($('hPay')) $('hPay').onchange = e => { headPay = e.target.value; try { localStorage.setItem('headPay', headPay); } catch (x) {} };
+  const pick = $('hClientPick'); if (!pick) return;
+  pick.onclick = async () => {
+    const box = $('hClientBox');
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="search" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" class="ulq" placeholder="${esc(t('clientPh'))}"></div><div class="picklist ulres"></div>`;
+    const inp = box.querySelector('.ulq'), res = box.querySelector('.ulres'); inp.focus();
+    if (!clients) { res.innerHTML = `<div class="note">${t('listLoading')}</div>`;
+      try { clients = await api('/api/clients'); } catch (err) { res.innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+      res.innerHTML = ''; }
+    let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => {
+      const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean);
+      const found = w.length ? clients.filter(c => { const s2 = norm(c[2] + ' ' + c[1]); return w.every(x => s2.includes(x)); }).slice(0, 30) : [];
+      res.innerHTML = found.map(c => `<button class="pick" data-hk="${c[0]}" data-hn="${esc(c[2])}">${esc(c[2])} <small>${t('code')} ${esc(c[1])}</small></button>`).join('');
+    }, 200); });
+    res.onclick = e => {
+      const b = e.target.closest('[data-hk]'); if (!b) return;
+      headClient = { key: b.dataset.hk, name: b.dataset.hn };
+      try { localStorage.setItem('headClient', JSON.stringify(headClient)); } catch (x) {}
+      renderCart(); haptic();
+    };
+  };
+}
 async function sendOrder() {
   const rows = cartRows(); if (!rows.length) return;
-  if (me.mgr && me.mgr.clients.length && !(($('orderClient') || {}).value)) { toast(t('pickOrderClient')); return; }
+  if (headNeedsClient() && !headClientKey()) { toast(t('pickOrderClient')); return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = t('sending');
   try {
     await api('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ comment: ($('comment') || {}).value || '', clientKey: ($('orderClient') || {}).value || '', items: rows.map(r => ({ key: r.k, name: r.name, series: r.series, qty: r.q, price: r.price })) }) });
+      body: JSON.stringify({ comment: ($('comment') || {}).value || '', clientKey: headClientKey(), payForm: headPay, items: rows.map(r => ({ key: r.k, name: r.name, series: r.series, qty: r.q, price: r.price })) }) });
     haptic('success');
     const done = () => { cart = {}; saveCart(); updateBadge(); renderCart(); go('orders'); };
     tg && tg.showAlert ? tg.showAlert(t('sent'), done) : (alert(t('sent')), done());
@@ -1645,6 +1702,7 @@ async function openOrder(id) {
       <div class="otop"><span class="pname">№ ${esc(o.no)}</span>${stBadge(o.status)}</div>
       <div class="pmeta">${fmtDT(o.created)}</div>
       ${me.perms.staff ? `<div class="pmeta">${t('fromUser')}: <b>${esc(o.user.name || '')}</b>${o.user.username ? ' @' + esc(o.user.username) : ''}${o.client ? ` · ${t('client')}: <b>${esc(o.client.name)}</b>` : ''}</div>` : ''}
+      ${o.payForm ? `<div class="pmeta">${t('hPay')}: <b>${t(o.payForm === 'Наличные' ? 'payCash' : 'payTransfer')}</b></div>` : ''}
       ${o.comment ? `<div class="pmeta">${esc(o.comment)}</div>` : ''}
       ${me.perms.staff ? (o.c1 ? `<div class="pmeta">1С: <b>№ ${esc(o.c1.number)}</b></div>` : o.c1Error ? `<div class="pmeta" style="color:var(--red)">1С: ${esc(o.c1Error)}</div>` : '') : ''}
     </div>
